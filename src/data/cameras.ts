@@ -103,6 +103,72 @@ export const cameras: Camera[] = [
     },
   },
   {
+    id: 'i80westtruckee',
+    name: 'I-80 West Truckee (PTZ)',
+    area: 'Truckee',
+    region: 'truckee',
+    category: 'community',
+    priority: 'high',
+    tags: ['i80', 'highway', 'donner_pass_road'],
+    health: 'live',
+    coordinates: { lat: 39.327, lng: -120.219, estimated: true },
+    feed: {
+      kind: 'hls',
+      playlistUrl:
+        'https://live6.brownrice.com:444/i80westtruckee/i80westtruckee.stream/main_playlist.m3u8',
+      posterUrl: 'https://live6.brownrice.com/cam-images/i80westtruckee.jpg',
+    },
+    source: {
+      provider: 'brownrice',
+      pageUrl: 'https://tahoeweathercam.com/i80truckee.html',
+      extractor: 'brownrice-embed',
+    },
+  },
+  {
+    id: 'communityinkvillager1',
+    name: 'Villager Nursery',
+    area: 'Truckee',
+    region: 'truckee',
+    category: 'community',
+    priority: 'normal',
+    tags: ['donner_pass_road'],
+    health: 'live',
+    coordinates: { lat: 39.3267, lng: -120.2008, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl:
+        'https://live5.brownrice.com:444/communityinkvillager1/communityinkvillager1.stream/main_playlist.m3u8',
+      posterUrl: 'https://live5.brownrice.com/cam-images/communityinkvillager1.jpg',
+    },
+    source: {
+      provider: 'brownrice',
+      pageUrl: 'https://tahoeweathercam.com/villagernursery.html',
+      extractor: 'brownrice-embed',
+    },
+  },
+  {
+    id: 'welhomeshop1',
+    name: 'US-50 at Tahoe Keys Blvd',
+    area: 'South Lake Tahoe',
+    region: 'south-lake',
+    category: 'community',
+    priority: 'high',
+    tags: ['us50', 'highway', 'intersection'],
+    health: 'live',
+    coordinates: { lat: 38.9182, lng: -120.0005, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl:
+        'https://live4.brownrice.com:444/welhomeshop1/welhomeshop1.stream/main_playlist.m3u8',
+      posterUrl: 'https://live4.brownrice.com/cam-images/welhomeshop1.jpg',
+    },
+    source: {
+      provider: 'brownrice',
+      pageUrl: 'https://tahoeweathercam.com/hwy50keysblvd.html',
+      extractor: 'brownrice-embed',
+    },
+  },
+  {
     id: 'caltrans_80_kingvale_eb',
     name: 'Kingvale Eastbound',
     area: 'I-80',
@@ -110,19 +176,19 @@ export const cameras: Camera[] = [
     category: 'traffic',
     priority: 'critical',
     tags: ['i80', 'highway', 'kingvale', 'chain_control'],
-    health: 'offline',
-    coordinates: { lat: 39.3106, lng: -120.4243, estimated: false },
+    health: 'live',
+    coordinates: { lat: 39.313528, lng: -120.449498, estimated: false },
     feed: {
-      kind: 'snapshot',
-      imageUrl:
-        'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atkingvaleeb/hwy80atkingvaleeb.jpg',
-      refreshSeconds: 45,
+      kind: 'hls',
+      playlistUrl: 'https://wzmedia.dot.ca.gov/D3/80_Kingvale_PLA80_EB_1.stream/playlist.m3u8',
+      posterUrl:
+        'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atkingvaleeb1/hwy80atkingvaleeb1.jpg',
     },
     source: {
       provider: 'caltrans',
-      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy80atkingvaleeb.htm',
-      extractor: 'caltrans-loc-page',
-      notes: 'HLS endpoint currently returns 404; using refresh snapshot.',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy80atkingvaleeb1.htm',
+      extractor: 'caltrans-d3-json',
+      notes: 'Updated from retired hwy80atkingvaleeb snapshot to live Caltrans Kingvale EB 1 HLS.',
     },
   },
   {
@@ -134,7 +200,7 @@ export const cameras: Camera[] = [
     priority: 'critical',
     tags: ['i80', 'highway', 'kingvale', 'chain_control'],
     health: 'live',
-    coordinates: { lat: 39.3106, lng: -120.4243, estimated: false },
+    coordinates: { lat: 39.31582, lng: -120.439405, estimated: false },
     feed: {
       kind: 'hls',
       playlistUrl: 'https://wzmedia.dot.ca.gov/D3/80_Kingvale_PLA80_WB.stream/playlist.m3u8',
@@ -156,7 +222,7 @@ export const cameras: Camera[] = [
     priority: 'high',
     tags: ['i80', 'highway', 'soda_springs', 'summit'],
     health: 'live',
-    coordinates: { lat: 39.3205, lng: -120.3855, estimated: false },
+    coordinates: { lat: 39.326506, lng: -120.389657, estimated: false },
     feed: {
       kind: 'hls',
       playlistUrl: 'https://wzmedia.dot.ca.gov/D3/80_Soda_Springs_NEV80_EB.stream/playlist.m3u8',
@@ -170,29 +236,6 @@ export const cameras: Camera[] = [
     },
   },
   {
-    id: 'caltrans_80_sodasprings_wb',
-    name: 'Soda Springs Westbound',
-    area: 'I-80',
-    region: 'other',
-    category: 'traffic',
-    priority: 'high',
-    tags: ['i80', 'highway', 'soda_springs', 'summit'],
-    health: 'unverified',
-    coordinates: { lat: 39.3205, lng: -120.3855, estimated: false },
-    feed: {
-      kind: 'snapshot',
-      imageUrl:
-        'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atsodaspringswb/hwy80atsodaspringswb.jpg',
-      refreshSeconds: 45,
-    },
-    source: {
-      provider: 'caltrans',
-      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy80atsodaspringswb.htm',
-      extractor: 'caltrans-loc-page',
-      notes: 'Source page currently returns 500 intermittently.',
-    },
-  },
-  {
     id: 'caltrans_80_castlepeak',
     name: 'Castle Peak',
     area: 'I-80',
@@ -201,7 +244,7 @@ export const cameras: Camera[] = [
     priority: 'high',
     tags: ['i80', 'highway', 'castle_peak', 'summit'],
     health: 'live',
-    coordinates: { lat: 39.333, lng: -120.3582, estimated: false },
+    coordinates: { lat: 39.334602, lng: -120.355626, estimated: false },
     feed: {
       kind: 'hls',
       playlistUrl: 'https://wzmedia.dot.ca.gov/D3/80_Castle_Peak_NEV80_EB.stream/playlist.m3u8',
@@ -222,8 +265,8 @@ export const cameras: Camera[] = [
     category: 'traffic',
     priority: 'critical',
     tags: ['i80', 'highway', 'summit'],
-    health: 'unverified',
-    coordinates: { lat: 39.3365, lng: -120.3357, estimated: false },
+    health: 'live',
+    coordinates: { lat: 39.339039, lng: -120.347722, estimated: false },
     feed: {
       kind: 'hls',
       playlistUrl:
@@ -235,7 +278,6 @@ export const cameras: Camera[] = [
       provider: 'caltrans',
       pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy80atdonnersummit.htm',
       extractor: 'caltrans-loc-page',
-      notes: 'HLS access can intermittently return 403 from non-browser clients.',
     },
   },
   {
@@ -247,7 +289,7 @@ export const cameras: Camera[] = [
     priority: 'critical',
     tags: ['i80', 'highway', 'donner_lake', 'intersection'],
     health: 'live',
-    coordinates: { lat: 39.3248, lng: -120.2185, estimated: false },
+    coordinates: { lat: 39.33075, lng: -120.285422, estimated: false },
     feed: {
       kind: 'hls',
       playlistUrl:
@@ -262,6 +304,70 @@ export const cameras: Camera[] = [
     },
   },
   {
+    id: 'caltrans_80_old_ag_station',
+    name: 'I-80 at Old Ag Station',
+    area: 'Truckee',
+    region: 'truckee',
+    category: 'traffic',
+    priority: 'high',
+    tags: ['i80', 'highway', 'donner_pass_road'],
+    health: 'live',
+    coordinates: { lat: 39.323597, lng: -120.219099, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl: 'https://wzmedia.dot.ca.gov/D3/80_AG_Station_NEV80_EB.stream/playlist.m3u8',
+      posterUrl:
+        'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atoldagsta/hwy80atoldagsta.jpg',
+    },
+    source: {
+      provider: 'caltrans',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy80atoldagsta.htm',
+      extractor: 'caltrans-d3-json',
+    },
+  },
+  {
+    id: 'caltrans_80_hwy89',
+    name: 'I-80 at Hwy 89 South',
+    area: 'Truckee',
+    region: 'truckee',
+    category: 'traffic',
+    priority: 'critical',
+    tags: ['i80', 'hwy89', 'highway', 'intersection', 'ski_traffic'],
+    health: 'live',
+    coordinates: { lat: 39.322884, lng: -120.207395, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl: 'https://wzmedia.dot.ca.gov/D3/80_JCT89S_NEV80_EB.stream/playlist.m3u8',
+      posterUrl: 'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80athwy89/hwy80athwy89.jpg',
+    },
+    source: {
+      provider: 'caltrans',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy80athwy89.htm',
+      extractor: 'caltrans-d3-json',
+    },
+  },
+  {
+    id: 'caltrans_80_hwy267',
+    name: 'I-80 at Hwy 267',
+    area: 'Truckee',
+    region: 'truckee',
+    category: 'traffic',
+    priority: 'critical',
+    tags: ['i80', 'hwy267', 'highway', 'intersection', 'ski_traffic'],
+    health: 'live',
+    coordinates: { lat: 39.33791, lng: -120.16833, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl: 'https://wzmedia.dot.ca.gov/D3/80_JCT267_NEV80_EB.stream/playlist.m3u8',
+      posterUrl: 'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80at267/hwy80at267.jpg',
+    },
+    source: {
+      provider: 'caltrans',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy80at267.htm',
+      extractor: 'caltrans-d3-json',
+    },
+  },
+  {
     id: 'caltrans_80_truckeescales',
     name: 'Truckee Scales',
     area: 'I-80',
@@ -270,7 +376,7 @@ export const cameras: Camera[] = [
     priority: 'critical',
     tags: ['i80', 'highway', 'chain_control'],
     health: 'live',
-    coordinates: { lat: 39.3402, lng: -120.1558, estimated: false },
+    coordinates: { lat: 39.362234, lng: -120.130051, estimated: false },
     feed: {
       kind: 'hls',
       playlistUrl:
@@ -285,6 +391,28 @@ export const cameras: Camera[] = [
     },
   },
   {
+    id: 'caltrans_80_floriston',
+    name: 'I-80 at Floriston',
+    area: 'I-80',
+    region: 'other',
+    category: 'traffic',
+    priority: 'high',
+    tags: ['i80', 'highway', 'floriston'],
+    health: 'live',
+    coordinates: { lat: 39.395554, lng: -120.023839, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl: 'https://wzmedia.dot.ca.gov/D3/80_Floriston_Way_NEV80_EB.stream/playlist.m3u8',
+      posterUrl:
+        'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atfloriston/hwy80atfloriston.jpg',
+    },
+    source: {
+      provider: 'caltrans',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy80atfloriston.htm',
+      extractor: 'caltrans-d3-json',
+    },
+  },
+  {
     id: 'caltrans_89_westriver',
     name: 'Hwy 89 at West River St',
     area: 'Truckee',
@@ -293,7 +421,7 @@ export const cameras: Camera[] = [
     priority: 'high',
     tags: ['hwy89', 'highway', 'intersection', 'ski_traffic'],
     health: 'live',
-    coordinates: { lat: 39.3275, lng: -120.1865, estimated: false },
+    coordinates: { lat: 39.314744, lng: -120.204003, estimated: false },
     feed: {
       kind: 'hls',
       playlistUrl: 'https://wzmedia.dot.ca.gov/D3/89_West_River_St_PLA89_NB.stream/playlist.m3u8',
@@ -315,7 +443,7 @@ export const cameras: Camera[] = [
     priority: 'critical',
     tags: ['hwy89', 'highway', 'intersection', 'palisades', 'olympic_valley', 'ski_traffic'],
     health: 'live',
-    coordinates: { lat: 39.1969, lng: -120.2367, estimated: false },
+    coordinates: { lat: 39.204709, lng: -120.199202, estimated: false },
     feed: {
       kind: 'hls',
       playlistUrl:
@@ -330,26 +458,114 @@ export const cameras: Camera[] = [
     },
   },
   {
+    id: 'caltrans_89_alpine_meadows',
+    name: 'Hwy 89 at Alpine Meadows Rd',
+    area: 'Alpine Meadows',
+    region: 'other',
+    category: 'traffic',
+    priority: 'critical',
+    tags: ['hwy89', 'highway', 'intersection', 'alpine_meadows', 'palisades', 'ski_traffic'],
+    health: 'live',
+    coordinates: { lat: 39.18724, lng: -120.19489, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl: 'https://wzmedia.dot.ca.gov/D3/89_Alpine_Meadows_PLA89_NB.stream/playlist.m3u8',
+      posterUrl:
+        'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89atalpinemeadows/hwy89atalpinemeadows.jpg',
+    },
+    source: {
+      provider: 'caltrans',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy89atalpinemeadows.htm',
+      extractor: 'caltrans-d3-json',
+    },
+  },
+  {
     id: 'caltrans_89_28_wye',
     name: 'Tahoe City Wye',
     area: 'Tahoe City',
     region: 'other',
     category: 'traffic',
     priority: 'high',
-    tags: ['hwy89', 'highway', 'intersection', 'tahoe_city'],
-    health: 'unverified',
-    coordinates: { lat: 39.1706, lng: -120.1442, estimated: false },
+    tags: ['hwy89', 'hwy28', 'highway', 'intersection', 'tahoe_city'],
+    health: 'live',
+    coordinates: { lat: 39.16774, lng: -120.14546, estimated: false },
     feed: {
       kind: 'snapshot',
-      imageUrl:
-        'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89athwy28/hwy89athwy28.jpg',
+      imageUrl: 'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89athwy28/hwy89athwy28.jpg',
       refreshSeconds: 45,
     },
     source: {
       provider: 'caltrans',
       pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy89athwy28.htm',
       extractor: 'caltrans-loc-page',
-      notes: 'Playlist URL currently returns 403; using snapshot fallback.',
+      notes: 'HLS playlist currently returns 404; live snapshot updates every minute.',
+    },
+  },
+  {
+    id: 'caltrans_28_dollar_point',
+    name: 'Hwy 28 at Dollar Point',
+    area: 'Tahoe City',
+    region: 'other',
+    category: 'traffic',
+    priority: 'high',
+    tags: ['hwy28', 'highway', 'tahoe_city'],
+    health: 'live',
+    coordinates: { lat: 39.19375, lng: -120.10347, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl: 'https://wzmedia.dot.ca.gov/D3/28_Dollar_Point_PLA28_WB.stream/playlist.m3u8',
+      posterUrl: 'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy28atdollar/hwy28atdollar.jpg',
+    },
+    source: {
+      provider: 'caltrans',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy28atdollar.htm',
+      extractor: 'caltrans-d3-json',
+    },
+  },
+  {
+    id: 'caltrans_28_kings_beach',
+    name: 'Hwy 28 at Hwy 267 (Kings Beach)',
+    area: 'Kings Beach',
+    region: 'other',
+    category: 'traffic',
+    priority: 'high',
+    tags: ['hwy28', 'hwy267', 'highway', 'intersection', 'kings_beach'],
+    health: 'live',
+    coordinates: { lat: 39.237831, lng: -120.03157, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl:
+        'https://wzmedia.dot.ca.gov/D3/28_JCT267_JWO_KINGS_BEACH_PLA28_EB.stream/playlist.m3u8',
+      posterUrl:
+        'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy28athwy267kingsbeach/hwy28athwy267kingsbeach.jpg',
+    },
+    source: {
+      provider: 'caltrans',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy28athwy267kingsbeach.htm',
+      extractor: 'caltrans-d3-json',
+    },
+  },
+  {
+    id: 'caltrans_267_truckee_bypass',
+    name: 'Hwy 267 at Truckee Bypass',
+    area: 'Truckee',
+    region: 'truckee',
+    category: 'traffic',
+    priority: 'high',
+    tags: ['hwy267', 'highway', 'ski_traffic'],
+    health: 'live',
+    coordinates: { lat: 39.33429, lng: -120.16323, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl:
+        'https://wzmedia.dot.ca.gov/D3/267_Truckee_Bypass_NEV267_WB.stream/playlist.m3u8',
+      posterUrl:
+        'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy267attruckeebypass/hwy267attruckeebypass.jpg',
+    },
+    source: {
+      provider: 'caltrans',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy267attruckeebypass.htm',
+      extractor: 'caltrans-d3-json',
     },
   },
   {
@@ -361,7 +577,7 @@ export const cameras: Camera[] = [
     priority: 'critical',
     tags: ['hwy267', 'highway', 'intersection', 'northstar', 'ski_traffic'],
     health: 'live',
-    coordinates: { lat: 39.2934, lng: -120.1147, estimated: false },
+    coordinates: { lat: 39.287024, lng: -120.103798, estimated: false },
     feed: {
       kind: 'hls',
       playlistUrl: 'https://wzmedia.dot.ca.gov/D3/267_Northstar_PLA267_WB.stream/playlist.m3u8',
@@ -383,7 +599,7 @@ export const cameras: Camera[] = [
     priority: 'high',
     tags: ['hwy267', 'highway', 'brockway', 'summit'],
     health: 'live',
-    coordinates: { lat: 39.2635, lng: -120.0762, estimated: false },
+    coordinates: { lat: 39.26079, lng: -120.071841, estimated: false },
     feed: {
       kind: 'hls',
       playlistUrl:
@@ -395,6 +611,114 @@ export const cameras: Camera[] = [
       provider: 'caltrans',
       pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy267atbrockwaysummit.htm',
       extractor: 'caltrans-loc-page',
+    },
+  },
+  {
+    id: 'caltrans_50_sierra_eb',
+    name: 'US-50 at Sierra-at-Tahoe Rd',
+    area: 'US-50',
+    region: 'south-lake',
+    category: 'traffic',
+    priority: 'high',
+    tags: ['us50', 'highway', 'intersection', 'ski_traffic'],
+    health: 'live',
+    coordinates: { lat: 38.81914, lng: -120.07592, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl:
+        'https://wzmedia.dot.ca.gov/D3/50_Sierra_at_Tahoe_Rd_ED50_EB.stream/playlist.m3u8',
+      posterUrl:
+        'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atsierraeb/hwy50atsierraeb.jpg',
+    },
+    source: {
+      provider: 'caltrans',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy50atsierraeb.htm',
+      extractor: 'caltrans-d3-json',
+    },
+  },
+  {
+    id: 'caltrans_50_echo_summit',
+    name: 'US-50 at Echo Summit',
+    area: 'US-50',
+    region: 'south-lake',
+    category: 'traffic',
+    priority: 'critical',
+    tags: ['us50', 'highway', 'echo_summit', 'summit', 'chain_control'],
+    health: 'live',
+    coordinates: { lat: 38.81321, lng: -120.02928, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl: 'https://wzmedia.dot.ca.gov/D3/50_Echo_Summit_ED50_EB.stream/playlist.m3u8',
+      posterUrl:
+        'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atechosummit/hwy50atechosummit.jpg',
+    },
+    source: {
+      provider: 'caltrans',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy50atechosummit.htm',
+      extractor: 'caltrans-d3-json',
+    },
+  },
+  {
+    id: 'caltrans_50_meyers',
+    name: 'US-50 at Meyers',
+    area: 'South Lake Tahoe',
+    region: 'south-lake',
+    category: 'traffic',
+    priority: 'critical',
+    tags: ['us50', 'highway', 'meyers', 'chain_control'],
+    health: 'live',
+    coordinates: { lat: 38.850899, lng: -120.022959, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl: 'https://wzmedia.dot.ca.gov/D3/50_Meyers_ED50_WB.stream/playlist.m3u8',
+      posterUrl: 'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atmeyers/hwy50atmeyers.jpg',
+    },
+    source: {
+      provider: 'caltrans',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy50atmeyers.htm',
+      extractor: 'caltrans-d3-json',
+    },
+  },
+  {
+    id: 'caltrans_50_hwy89_y',
+    name: 'US-50 at Hwy 89 (South Lake Y)',
+    area: 'South Lake Tahoe',
+    region: 'south-lake',
+    category: 'traffic',
+    priority: 'critical',
+    tags: ['us50', 'hwy89', 'highway', 'intersection'],
+    health: 'live',
+    coordinates: { lat: 38.913277, lng: -120.00461, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl: 'https://wzmedia.dot.ca.gov/D3/50_JCT89N_ED50_EB.stream/playlist.m3u8',
+      posterUrl: 'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50athwy89/hwy50athwy89.jpg',
+    },
+    source: {
+      provider: 'caltrans',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy50athwy89.htm',
+      extractor: 'caltrans-d3-json',
+    },
+  },
+  {
+    id: 'caltrans_50_ski_run',
+    name: 'US-50 at Ski Run Blvd',
+    area: 'South Lake Tahoe',
+    region: 'south-lake',
+    category: 'traffic',
+    priority: 'high',
+    tags: ['us50', 'highway', 'intersection', 'heavenly', 'ski_traffic'],
+    health: 'live',
+    coordinates: { lat: 38.948564, lng: -119.95724, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl: 'https://wzmedia.dot.ca.gov/D3/50_Ski_Run_Blvd_ED50_EB.stream/playlist.m3u8',
+      posterUrl: 'https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atskirun/hwy50atskirun.jpg',
+    },
+    source: {
+      provider: 'caltrans',
+      pageUrl: 'https://cwwp2.dot.ca.gov/vm/loc/d3/hwy50atskirun.htm',
+      extractor: 'caltrans-d3-json',
     },
   },
   {
@@ -410,6 +734,7 @@ export const cameras: Camera[] = [
     feed: {
       kind: 'iframe',
       embedUrl: 'https://relay.ozolio.com/pub.api?cmd=embed&oid=EMB_ZIGI00000147',
+      posterUrl: 'https://relay.ozolio.com/pub.api?cmd=poster&oid=EMB_ZIGI00000147',
     },
     source: {
       provider: 'ozolio',
@@ -419,7 +744,7 @@ export const cameras: Camera[] = [
   },
   {
     id: 'palisades_gold_coast',
-    name: 'Palisades Gold Coast',
+    name: 'Palisades High Camp / Gold Coast',
     area: 'Palisades Tahoe',
     region: 'other',
     category: 'resort',
@@ -430,12 +755,13 @@ export const cameras: Camera[] = [
     feed: {
       kind: 'iframe',
       embedUrl: 'https://relay.ozolio.com/pub.api?cmd=embed&oid=EMB_EIFC0000015B',
+      posterUrl: 'https://relay.ozolio.com/pub.api?cmd=poster&oid=EMB_EIFC0000015B',
     },
     source: {
       provider: 'ozolio',
       pageUrl: 'https://www.palisadestahoe.com/mountain-information/webcams',
       extractor: 'ozolio-embed-oid',
-      notes: 'Mapped to Palisades Scope 8200 camera block.',
+      notes: 'Mapped to Palisades High Camp / Scope 8200 Ozolio camera.',
     },
   },
   {
@@ -451,6 +777,49 @@ export const cameras: Camera[] = [
     feed: {
       kind: 'iframe',
       embedUrl: 'https://relay.ozolio.com/pub.api?cmd=embed&oid=EMB_OBCE00000ECB',
+      posterUrl: 'https://relay.ozolio.com/pub.api?cmd=poster&oid=EMB_OBCE00000ECB',
+    },
+    source: {
+      provider: 'ozolio',
+      pageUrl: 'https://www.palisadestahoe.com/mountain-information/webcams',
+      extractor: 'ozolio-embed-oid',
+    },
+  },
+  {
+    id: 'palisades_alpine_base',
+    name: 'Alpine Lodge Base Area',
+    area: 'Palisades Tahoe',
+    region: 'other',
+    category: 'resort',
+    priority: 'high',
+    tags: ['palisades', 'alpine_meadows', 'base_area'],
+    health: 'live',
+    coordinates: { lat: 39.1642, lng: -120.2383, estimated: false },
+    feed: {
+      kind: 'iframe',
+      embedUrl: 'https://relay.ozolio.com/pub.api?cmd=embed&oid=EMB_VPAY0000014C',
+      posterUrl: 'https://relay.ozolio.com/pub.api?cmd=poster&oid=EMB_VPAY0000014C',
+    },
+    source: {
+      provider: 'ozolio',
+      pageUrl: 'https://www.palisadestahoe.com/mountain-information/webcams',
+      extractor: 'ozolio-embed-oid',
+    },
+  },
+  {
+    id: 'palisades_alpine_chalet',
+    name: 'Alpine Chalet',
+    area: 'Palisades Tahoe',
+    region: 'other',
+    category: 'resort',
+    priority: 'normal',
+    tags: ['palisades', 'alpine_meadows', 'summit'],
+    health: 'live',
+    coordinates: { lat: 39.1566, lng: -120.2448, estimated: true },
+    feed: {
+      kind: 'iframe',
+      embedUrl: 'https://relay.ozolio.com/pub.api?cmd=embed&oid=EMB_FPOI000010AB',
+      posterUrl: 'https://relay.ozolio.com/pub.api?cmd=poster&oid=EMB_FPOI000010AB',
     },
     source: {
       provider: 'ozolio',
@@ -466,7 +835,7 @@ export const cameras: Camera[] = [
     category: 'resort',
     priority: 'normal',
     tags: ['sugar_bowl', 'summit', 'base_area'],
-    health: 'unverified',
+    health: 'offline',
     coordinates: { lat: 39.3082, lng: -120.3475, estimated: false },
     feed: {
       kind: 'iframe',
@@ -476,7 +845,8 @@ export const cameras: Camera[] = [
       provider: 'sugarbowl',
       pageUrl: 'https://www.sugarbowl.com/webcams',
       extractor: 'resort-webcams-page',
-      notes: 'Sugar Bowl currently exposes rotating webcam snapshots on this page.',
+      notes:
+        'Temporarily offline during Sugar Bowl construction projects; not currently shown on the official webcams page.',
     },
   },
   {
@@ -487,7 +857,7 @@ export const cameras: Camera[] = [
     category: 'resort',
     priority: 'normal',
     tags: ['sugar_bowl', 'summit'],
-    health: 'unverified',
+    health: 'live',
     coordinates: { lat: 39.3035, lng: -120.342, estimated: false },
     feed: {
       kind: 'iframe',
@@ -497,7 +867,8 @@ export const cameras: Camera[] = [
       provider: 'sugarbowl',
       pageUrl: 'https://www.sugarbowl.com/webcams',
       extractor: 'resort-webcams-page',
-      notes: 'Mapped to Sugar Bowl webcam page where Mt. Disney image updates.',
+      notes:
+        'Official Sugar Bowl webcams page allows iframe embedding and updates the Mt. Disney East Face snapshot every 5 minutes using rotating timestamped filenames.',
     },
   },
   {
@@ -525,7 +896,7 @@ export const cameras: Camera[] = [
   },
   {
     id: 'northstar_village_midmountain',
-    name: 'Northstar Village Skating Rink',
+    name: 'Northstar Village / Mid-Mountain',
     area: 'Northstar',
     region: 'other',
     category: 'resort',
@@ -549,6 +920,160 @@ export const cameras: Camera[] = [
     },
   },
   {
+    id: 'northstar_snow_stake',
+    name: 'Northstar Snow Stake',
+    area: 'Northstar',
+    region: 'other',
+    category: 'resort',
+    priority: 'high',
+    tags: ['northstar', 'summit'],
+    health: 'live',
+    coordinates: { lat: 39.2625, lng: -120.1285, estimated: true },
+    feed: {
+      kind: 'hls',
+      playlistUrl:
+        'https://live4.brownrice.com:444/northstarsnowstake/northstarsnowstake.stream/main_playlist.m3u8',
+      posterUrl: 'https://live4.brownrice.com/cam-images/northstarsnowstake.jpg',
+    },
+    source: {
+      provider: 'brownrice',
+      pageUrl:
+        'https://www.northstarcalifornia.com/the-mountain/mountain-conditions/mountain-cams.aspx',
+      extractor: 'brownrice-embed',
+    },
+  },
+  {
+    id: 'heavenly_tram',
+    name: 'Heavenly Top of Tram',
+    area: 'Heavenly',
+    region: 'south-lake',
+    category: 'resort',
+    priority: 'high',
+    tags: ['heavenly', 'summit'],
+    health: 'live',
+    coordinates: { lat: 38.9329, lng: -119.9235, estimated: true },
+    feed: {
+      kind: 'hls',
+      playlistUrl:
+        'https://live9.brownrice.com:444/heavenlytram/heavenlytram.stream/main_playlist.m3u8',
+      posterUrl: 'https://live9.brownrice.com/cam-images/heavenlytram.jpg',
+    },
+    source: {
+      provider: 'brownrice',
+      pageUrl: 'https://www.skiheavenly.com/the-mountain/mountain-conditions/mountain-cams.aspx',
+      extractor: 'brownrice-embed',
+    },
+  },
+  {
+    id: 'heavenly_dipper',
+    name: 'Heavenly Dipper Express',
+    area: 'Heavenly',
+    region: 'south-lake',
+    category: 'resort',
+    priority: 'high',
+    tags: ['heavenly', 'summit'],
+    health: 'live',
+    coordinates: { lat: 38.9267, lng: -119.9038, estimated: true },
+    feed: {
+      kind: 'hls',
+      playlistUrl:
+        'https://live9.brownrice.com:444/heavenlydipper/heavenlydipper.stream/main_playlist.m3u8',
+      posterUrl: 'https://live9.brownrice.com/cam-images/heavenlydipper.jpg',
+    },
+    source: {
+      provider: 'brownrice',
+      pageUrl: 'https://www.skiheavenly.com/the-mountain/mountain-conditions/mountain-cams.aspx',
+      extractor: 'brownrice-embed',
+    },
+  },
+  {
+    id: 'heavenly_east_peak',
+    name: 'Heavenly East Peak',
+    area: 'Heavenly',
+    region: 'south-lake',
+    category: 'resort',
+    priority: 'normal',
+    tags: ['heavenly', 'summit'],
+    health: 'live',
+    coordinates: { lat: 38.9333, lng: -119.8986, estimated: true },
+    feed: {
+      kind: 'hls',
+      playlistUrl:
+        'https://live7.brownrice.com:444/heavenlyeastpeak/heavenlyeastpeak.stream/main_playlist.m3u8',
+      posterUrl: 'https://live7.brownrice.com/cam-images/heavenlyeastpeak.jpg',
+    },
+    source: {
+      provider: 'brownrice',
+      pageUrl: 'https://www.skiheavenly.com/the-mountain/mountain-conditions/mountain-cams.aspx',
+      extractor: 'brownrice-embed',
+    },
+  },
+  {
+    id: 'kirkwood_red_cliffs',
+    name: 'Kirkwood Red Cliffs',
+    area: 'Kirkwood',
+    region: 'south-lake',
+    category: 'resort',
+    priority: 'high',
+    tags: ['kirkwood', 'base_area'],
+    health: 'live',
+    coordinates: { lat: 38.6848, lng: -120.0652, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl:
+        'https://live7.brownrice.com:444/kirkwoodredcliffs/kirkwoodredcliffs.stream/main_playlist.m3u8',
+      posterUrl: 'https://live7.brownrice.com/cam-images/kirkwoodredcliffs.jpg',
+    },
+    source: {
+      provider: 'brownrice',
+      pageUrl: 'https://www.kirkwood.com/the-mountain/mountain-conditions/mountain-cams.aspx',
+      extractor: 'brownrice-embed',
+    },
+  },
+  {
+    id: 'mt_rose_main_lodge',
+    name: "Mt. Rose Main Lodge (8260')",
+    area: 'Mt. Rose',
+    region: 'other',
+    category: 'resort',
+    priority: 'high',
+    tags: ['mt_rose', 'base_area'],
+    health: 'live',
+    coordinates: { lat: 39.3284, lng: -119.8859, estimated: false },
+    feed: {
+      kind: 'hls',
+      playlistUrl:
+        'https://live5.brownrice.com:444/mtrosecam/mtrosecam.stream/main_playlist.m3u8',
+      posterUrl: 'https://live5.brownrice.com/cam-images/mtrosecam.jpg',
+    },
+    source: {
+      provider: 'brownrice',
+      pageUrl: 'https://skirose.com/the-mountain-web-cams/',
+      extractor: 'brownrice-embed',
+    },
+  },
+  {
+    id: 'mt_rose_summit',
+    name: 'Mt. Rose Summit (Northwest Express)',
+    area: 'Mt. Rose',
+    region: 'other',
+    category: 'resort',
+    priority: 'high',
+    tags: ['mt_rose', 'summit'],
+    health: 'live',
+    coordinates: { lat: 39.3145, lng: -119.8942, estimated: true },
+    feed: {
+      kind: 'hls',
+      playlistUrl: 'https://live6.brownrice.com:444/mtrose1/mtrose1.stream/main_playlist.m3u8',
+      posterUrl: 'https://live6.brownrice.com/cam-images/mtrose1.jpg',
+    },
+    source: {
+      provider: 'brownrice',
+      pageUrl: 'https://skirose.com/the-mountain-web-cams/',
+      extractor: 'brownrice-embed',
+    },
+  },
+  {
     id: 'tahoedonner_downhill',
     name: 'Tahoe Donner Downhill Ski Resort',
     area: 'Tahoe Donner',
@@ -556,19 +1081,19 @@ export const cameras: Camera[] = [
     category: 'resort',
     priority: 'normal',
     tags: ['tahoe_donner', 'base_area'],
-    health: 'unverified',
+    health: 'live',
     coordinates: { lat: 39.344, lng: -120.263, estimated: false },
     feed: {
-      kind: 'snapshot',
-      imageUrl: 'https://www.tahoedonner.com/wp-content/uploads/2018/11/DHWebcam.jpg',
-      refreshSeconds: 60,
+      kind: 'iframe',
+      embedUrl: 'https://www.youtube.com/embed/t9_08VCdw4E?autoplay=1&mute=1&playsinline=1',
+      posterUrl: 'https://i.ytimg.com/vi/t9_08VCdw4E/hqdefault_live.jpg',
     },
     source: {
-      provider: 'hdontap',
+      provider: 'youtube',
       pageUrl: 'https://www.tahoedonner.com/community/webcams/',
-      extractor: 'hdontap-embed-fallback',
+      extractor: 'youtube-live-embed',
       notes:
-        'HDOnTap embeds are blocked on non-allowlisted domains by frame-ancestors CSP; using snapshot fallback.',
+        'Replaced frozen 2018 WordPress thumbnail with Tahoe Donner Downhill Ski Hill live YouTube stream (via official CamStreamer link).',
     },
   },
   {
@@ -579,19 +1104,19 @@ export const cameras: Camera[] = [
     category: 'resort',
     priority: 'normal',
     tags: ['tahoe_donner'],
-    health: 'unverified',
+    health: 'live',
     coordinates: { lat: 39.3585, lng: -120.2315, estimated: false },
     feed: {
-      kind: 'snapshot',
-      imageUrl: 'https://www.tahoedonner.com/wp-content/uploads/2018/05/MarinaWebcam.jpg',
-      refreshSeconds: 60,
+      kind: 'iframe',
+      embedUrl: 'https://www.youtube.com/embed/H88v9HduSdo?autoplay=1&mute=1&playsinline=1',
+      posterUrl: 'https://i.ytimg.com/vi/H88v9HduSdo/hqdefault_live.jpg',
     },
     source: {
-      provider: 'hdontap',
+      provider: 'youtube',
       pageUrl: 'https://www.tahoedonner.com/community/webcams/',
-      extractor: 'hdontap-embed-fallback',
+      extractor: 'youtube-live-embed',
       notes:
-        'HDOnTap embeds are blocked on non-allowlisted domains by frame-ancestors CSP; using snapshot fallback.',
+        'Replaced frozen 2018 Marina thumbnail with Tahoe Donner Alder Creek Adventure Center (ACAC Meadow) live YouTube stream.',
     },
   },
   {
@@ -612,10 +1137,10 @@ export const cameras: Camera[] = [
     },
     source: {
       provider: 'hdontap',
-      pageUrl: 'https://tahoetopia.com/webcam/truckee-tahoe-airport-cam',
+      pageUrl: 'https://tahoetopia.com/',
       extractor: 'hdontap-snapshot-fallback',
       notes:
-        'HDOnTap embeds are blocked on non-allowlisted domains by frame-ancestors CSP; using snapshot endpoint.',
+        'HDOnTap embeds are blocked on non-allowlisted domains by frame-ancestors CSP; using live snapshot endpoint. Updated source page after Tahoetopia site redesign.',
     },
   },
   {
@@ -636,10 +1161,10 @@ export const cameras: Camera[] = [
     },
     source: {
       provider: 'hdontap',
-      pageUrl: 'https://tahoetopia.com/webcam/donner-lake-village-resort',
+      pageUrl: 'https://tahoetopia.com/',
       extractor: 'hdontap-snapshot-fallback',
       notes:
-        'HDOnTap embeds are blocked on non-allowlisted domains by frame-ancestors CSP; using snapshot endpoint.',
+        'HDOnTap embeds are blocked on non-allowlisted domains by frame-ancestors CSP; using live snapshot endpoint. Updated source page after Tahoetopia site redesign.',
     },
   },
   {
@@ -660,10 +1185,130 @@ export const cameras: Camera[] = [
     },
     source: {
       provider: 'hdontap',
-      pageUrl: 'https://tahoetopia.com/webcam/downtown-truckee',
+      pageUrl: 'https://tahoetopia.com/',
       extractor: 'hdontap-snapshot-fallback',
       notes:
-        'HDOnTap embeds are blocked on non-allowlisted domains by frame-ancestors CSP; using snapshot endpoint.',
+        'HDOnTap embeds are blocked on non-allowlisted domains by frame-ancestors CSP; using live snapshot endpoint. Updated source page after Tahoetopia site redesign.',
+    },
+  },
+  {
+    id: 'tahoetopia_tahoe_city_marina',
+    name: 'Tahoe City Marina',
+    area: 'Tahoe City',
+    region: 'other',
+    category: 'scenic',
+    priority: 'normal',
+    tags: ['tahoe_city'],
+    health: 'live',
+    coordinates: { lat: 39.17, lng: -120.142, estimated: false },
+    feed: {
+      kind: 'snapshot',
+      imageUrl:
+        'https://portal.hdontap.com/snapshot/tahoecitymarina_ttv-TOPIA?overlay=yes&position=ll&size=640x360',
+      refreshSeconds: 45,
+    },
+    source: {
+      provider: 'hdontap',
+      pageUrl: 'https://tahoetopia.com/',
+      extractor: 'hdontap-snapshot-fallback',
+      notes:
+        'HDOnTap embeds are blocked on non-allowlisted domains by frame-ancestors CSP; using live snapshot endpoint.',
+    },
+  },
+  {
+    id: 'tahoetopia_kings_beach',
+    name: 'Kings Beach (North Tahoe Event Center)',
+    area: 'Kings Beach',
+    region: 'other',
+    category: 'scenic',
+    priority: 'high',
+    tags: ['kings_beach'],
+    health: 'live',
+    coordinates: { lat: 39.237, lng: -120.029, estimated: false },
+    feed: {
+      kind: 'snapshot',
+      imageUrl:
+        'https://portal.hdontap.com/snapshot/northtahoepud_ttv-TOPIA?overlay=yes&position=ll&size=640x360',
+      refreshSeconds: 45,
+    },
+    source: {
+      provider: 'hdontap',
+      pageUrl: 'https://tahoetopia.com/',
+      extractor: 'hdontap-snapshot-fallback',
+      notes:
+        'HDOnTap embeds are blocked on non-allowlisted domains by frame-ancestors CSP; using live snapshot endpoint.',
+    },
+  },
+  {
+    id: 'tahoetopia_gar_woods',
+    name: 'Carnelian Bay (Gar Woods)',
+    area: 'Carnelian Bay',
+    region: 'other',
+    category: 'scenic',
+    priority: 'normal',
+    tags: ['carnelian_bay'],
+    health: 'live',
+    coordinates: { lat: 39.238, lng: -120.071, estimated: false },
+    feed: {
+      kind: 'snapshot',
+      imageUrl:
+        'https://portal.hdontap.com/snapshot/garwoods_ttv-TOPIA?overlay=yes&position=ll&size=640x360',
+      refreshSeconds: 45,
+    },
+    source: {
+      provider: 'hdontap',
+      pageUrl: 'https://tahoetopia.com/',
+      extractor: 'hdontap-snapshot-fallback',
+      notes:
+        'HDOnTap embeds are blocked on non-allowlisted domains by frame-ancestors CSP; using live snapshot endpoint.',
+    },
+  },
+  {
+    id: 'tahoetopia_river_ranch',
+    name: 'River Ranch (Hwy 89 & Alpine Meadows)',
+    area: 'Alpine Meadows',
+    region: 'other',
+    category: 'scenic',
+    priority: 'high',
+    tags: ['hwy89', 'alpine_meadows', 'ski_traffic'],
+    health: 'live',
+    coordinates: { lat: 39.178, lng: -120.214, estimated: false },
+    feed: {
+      kind: 'snapshot',
+      imageUrl:
+        'https://portal.hdontap.com/snapshot/river-ranch_ttv-CUST-TOPIA?overlay=yes&position=ll&size=640x360',
+      refreshSeconds: 45,
+    },
+    source: {
+      provider: 'hdontap',
+      pageUrl: 'https://tahoetopia.com/',
+      extractor: 'hdontap-snapshot-fallback',
+      notes:
+        'HDOnTap embeds are blocked on non-allowlisted domains by frame-ancestors CSP; using live snapshot endpoint.',
+    },
+  },
+  {
+    id: 'tahoetopia_obexers_marina',
+    name: "Homewood (Obexer's Marina)",
+    area: 'Homewood',
+    region: 'other',
+    category: 'scenic',
+    priority: 'normal',
+    tags: ['homewood'],
+    health: 'live',
+    coordinates: { lat: 39.085, lng: -120.162, estimated: false },
+    feed: {
+      kind: 'snapshot',
+      imageUrl:
+        'https://portal.hdontap.com/snapshot/obexers_ttv-TOPIA?overlay=yes&position=ll&size=640x360',
+      refreshSeconds: 45,
+    },
+    source: {
+      provider: 'hdontap',
+      pageUrl: 'https://tahoetopia.com/',
+      extractor: 'hdontap-snapshot-fallback',
+      notes:
+        'HDOnTap embeds are blocked on non-allowlisted domains by frame-ancestors CSP; using live snapshot endpoint.',
     },
   },
 ]

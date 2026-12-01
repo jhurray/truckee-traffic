@@ -540,8 +540,8 @@ function App() {
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base">
             Streams are sourced from public traffic, resort, and community feeds across Caltrans,
-            Brownrice, Ozolio, and HDOnTap. Start only the cameras you need to keep bandwidth and
-            CPU usage manageable.
+            Brownrice, Ozolio, HDOnTap, and YouTube Live. Start only the cameras you need to keep
+            bandwidth and CPU usage manageable.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -808,7 +808,7 @@ function App() {
         )}
 
         <footer className="pb-4 text-xs text-zinc-500">
-          Last stream verification was run on February 16, 2026. A failing stream can come back
+          Last stream verification was run on November 30, 2026. A failing stream can come back
           later if the upstream provider changes hosts. Map coordinates are estimated and can be
           edited in <code>src/data/cameras.ts</code>.
         </footer>
