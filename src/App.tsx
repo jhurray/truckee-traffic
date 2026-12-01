@@ -240,7 +240,7 @@ function App() {
       setSelectedTags(['i80'])
     } else {
       setCategoryFilter('traffic')
-      setSelectedTags([])
+      setSelectedTags(['us50'])
     }
     setViewMode('streams')
   }, [])
@@ -624,9 +624,9 @@ function App() {
           )}
 
           <footer className="mt-8 border-t border-white/8 pt-4 text-xs text-slate-500">
-            Streams are sourced from Caltrans, Brownrice, Ozolio, and HDOnTap and stay paused until
-            started. Last stream verification: February 16, 2026. Coordinates are editable in{' '}
-            <code className="font-mono text-slate-400">src/data/cameras.ts</code>.
+            Streams are sourced from Caltrans, Brownrice, Ozolio, HDOnTap, and YouTube Live and stay
+            paused until started. Last stream verification: November 30, 2026. Coordinates are
+            editable in <code className="font-mono text-slate-400">src/data/cameras.ts</code>.
           </footer>
         </main>
       )}

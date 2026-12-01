@@ -89,6 +89,7 @@ const providerTagMap: Record<string, CameraTag | undefined> = {
   brownrice: 'brownrice',
   ozolio: 'ozolio',
   hdontap: 'hdontap',
+  youtube: 'youtube',
   sugarbowl: 'sugar_bowl_page',
 }
 

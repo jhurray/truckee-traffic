@@ -301,7 +301,7 @@ export function HighwayConditionsPanel({
                       className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/35 bg-sky-500/15 px-2.5 py-1 text-xs font-medium text-sky-100 transition-colors hover:bg-sky-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70"
                     >
                       <span>
-                        {route.routeNumber === '80' ? 'View I-80 cameras' : 'View traffic cameras'}
+                        {route.routeNumber === '80' ? 'View I-80 cameras' : 'View US-50 cameras'}
                       </span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
