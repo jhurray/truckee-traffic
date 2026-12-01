@@ -6,11 +6,13 @@ import {
   type CameraTag,
   type CameraTagGroup,
 } from './cameraTags'
-import type { Camera } from './cameraModel'
+import type { Camera, CameraCategory, CameraPriority, CameraRegion } from './cameraModel'
 import type { StreamRuntimeStatus } from '../types/stream'
 
-export type AreaFilter = 'all' | 'truckee' | 'south-lake'
+export type AreaFilter = 'all' | CameraRegion
+export type CategoryFilter = 'all' | CameraCategory
 export type TagFilterMode = 'all' | 'any'
+export type SortMode = 'priority' | 'status' | 'alpha'
 
 export type CameraTagOption = {
   tag: CameraTag
@@ -24,11 +26,38 @@ export type CameraTagGroupOptions = {
   tags: CameraTagOption[]
 }
 
+export type RegionFilterOption = {
+  value: AreaFilter
+  label: string
+  count: number
+}
+
 export const areaFilterLabelMap: Record<AreaFilter, string> = {
-  all: 'All',
+  all: 'All regions',
   truckee: 'Truckee',
   'south-lake': 'South Lake',
+  other: 'Passes & Resorts',
 }
+
+export const categoryOrder: CameraCategory[] = ['traffic', 'resort', 'scenic', 'community']
+
+export const categoryLabelMap: Record<CategoryFilter, string> = {
+  all: 'All',
+  traffic: 'Traffic',
+  resort: 'Resorts',
+  scenic: 'Scenic',
+  community: 'Community',
+}
+
+export const categorySectionTitleMap: Record<CameraCategory, string> = {
+  traffic: 'Traffic & Highways',
+  resort: 'Ski Resorts',
+  scenic: 'Scenic Views',
+  community: 'Community & Town',
+}
+
+export const primaryTagGroups: CameraTagGroup[] = ['road', 'resort', 'location']
+export const technicalTagGroups: CameraTagGroup[] = ['priority', 'view', 'provider']
 
 const categoryTagMap: Record<Camera['category'], CameraTag> = {
   traffic: 'traffic',
@@ -41,6 +70,12 @@ const priorityTagMap: Record<Camera['priority'], CameraTag> = {
   critical: 'critical',
   high: 'high_priority',
   normal: 'normal_priority',
+}
+
+const priorityRankMap: Record<CameraPriority, number> = {
+  critical: 0,
+  high: 1,
+  normal: 2,
 }
 
 const feedKindTagMap: Record<Camera['feed']['kind'], CameraTag> = {
@@ -64,6 +99,54 @@ export function matchesAreaFilter(camera: Camera, areaFilter: AreaFilter) {
   }
 
   return camera.region === areaFilter
+}
+
+export function matchesCategoryFilter(camera: Camera, categoryFilter: CategoryFilter) {
+  if (categoryFilter === 'all') {
+    return true
+  }
+
+  return camera.category === categoryFilter
+}
+
+export function getRegionFilterOptions(cameraList: Camera[]): RegionFilterOption[] {
+  const counts: Record<CameraRegion, number> = {
+    truckee: 0,
+    'south-lake': 0,
+    other: 0,
+  }
+
+  for (const camera of cameraList) {
+    counts[camera.region] += 1
+  }
+
+  const orderedRegions: CameraRegion[] = ['truckee', 'other', 'south-lake']
+  return [
+    { value: 'all', label: areaFilterLabelMap.all, count: cameraList.length },
+    ...orderedRegions
+      .filter((region) => counts[region] > 0)
+      .map((region) => ({
+        value: region as AreaFilter,
+        label: areaFilterLabelMap[region],
+        count: counts[region],
+      })),
+  ]
+}
+
+export function getCategoryCounts(cameraList: Camera[]): Record<CategoryFilter, number> {
+  const counts: Record<CategoryFilter, number> = {
+    all: cameraList.length,
+    traffic: 0,
+    resort: 0,
+    scenic: 0,
+    community: 0,
+  }
+
+  for (const camera of cameraList) {
+    counts[camera.category] += 1
+  }
+
+  return counts
 }
 
 function uniqueTags(tags: CameraTag[]) {
@@ -118,7 +201,7 @@ export function getCameraTagGroups(cameraList: Camera[]): CameraTagGroupOptions[
   return cameraTagGroupOrder
     .map((group) => {
       const tags = allTags
-        .filter((tag) => cameraTagDefinitions[tag].group === group)
+        .filter((tag) => cameraTagDefinitions[tag].group === group && tagCounts[tag] > 0)
         .map((tag) => ({
           tag,
           label: getCameraTagLabel(tag),
@@ -131,7 +214,7 @@ export function getCameraTagGroups(cameraList: Camera[]): CameraTagGroupOptions[
         tags,
       }
     })
-    .filter((group) => group.tags.some((tag) => tag.count > 0))
+    .filter((group) => group.tags.length > 0)
 }
 
 export function matchesTagFilter(
@@ -210,6 +293,10 @@ export function getCameraSearchMatchRank(camera: Camera, query: string) {
 
 export function isWorkingCamera(camera: Camera) {
   return camera.health === 'live'
+}
+
+export function getCameraPrioritySortRank(camera: Camera) {
+  return priorityRankMap[camera.priority]
 }
 
 export function getCameraStatusSortRank(
