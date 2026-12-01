@@ -1,24 +1,26 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { fetchHighwayConditions } from '../data/highwayConditions'
+import { useMemo } from 'react'
+import { ArrowRight, ExternalLink, RefreshCw } from 'lucide-react'
+import type { HighwayConditionsState } from '../hooks/useHighwayConditions'
 import type {
   HighwayAlertSeverity,
-  HighwayConditionsSnapshot,
   HighwayRouteCondition,
   HighwayRouteStatus,
 } from '../types/highway'
 
 type HighwayConditionsPanelProps = {
-  tone?: 'light' | 'dark'
-  compact?: boolean
+  state: HighwayConditionsState
+  onJumpToRouteCameras?: (routeNumber: '80' | '50') => void
 }
-
-const refreshIntervalMs = 120000
 
 const statusLabelMap: Record<HighwayRouteStatus, string> = {
   open: 'Open',
   restricted: 'Restricted',
   closed: 'Closed',
-  unknown: 'Unknown',
+  unknown: 'Unavailable',
+}
+
+function cleanCaltransMessage(message: string) {
+  return message.replace(/^\*{1,2}\s*/, '').trim()
 }
 
 function summarizeDirection(route: HighwayRouteCondition, severity: HighwayAlertSeverity) {
@@ -83,14 +85,6 @@ function summarizeRoute(route: HighwayRouteCondition) {
   return `${route.routeLabel} restricted${directionText}${locationText}`
 }
 
-function summarizeHighwayHeadline(routes: HighwayRouteCondition[]) {
-  if (routes.length === 0) {
-    return 'Loading route summary...'
-  }
-
-  return routes.map((route) => summarizeRoute(route)).join(' • ')
-}
-
 function formatFetchedAt(isoDateTime: string | null) {
   if (!isoDateTime) {
     return 'never'
@@ -101,93 +95,47 @@ function formatFetchedAt(isoDateTime: string | null) {
     return 'unknown'
   }
 
-  return parsed.toLocaleTimeString([], {
+  return new Intl.DateTimeFormat(undefined, {
     hour: 'numeric',
     minute: '2-digit',
-  })
+  }).format(parsed)
 }
 
-function getStatusTone(
-  status: HighwayRouteStatus,
-  tone: 'light' | 'dark',
-): {
-  badgeClassName: string
-  borderClassName: string
-} {
-  if (tone === 'dark') {
-    if (status === 'closed') {
-      return {
-        badgeClassName: 'bg-rose-500/20 text-rose-100 ring-1 ring-rose-400/50',
-        borderClassName: 'border-rose-400/40',
-      }
-    }
-
-    if (status === 'restricted') {
-      return {
-        badgeClassName: 'bg-amber-500/20 text-amber-100 ring-1 ring-amber-400/50',
-        borderClassName: 'border-amber-400/40',
-      }
-    }
-
-    if (status === 'open') {
-      return {
-        badgeClassName: 'bg-emerald-500/20 text-emerald-100 ring-1 ring-emerald-400/50',
-        borderClassName: 'border-emerald-400/40',
-      }
-    }
-
-    return {
-      badgeClassName: 'bg-zinc-700/70 text-zinc-200 ring-1 ring-zinc-500/70',
-      borderClassName: 'border-zinc-600/80',
-    }
-  }
-
+function getStatusTone(status: HighwayRouteStatus) {
   if (status === 'closed') {
     return {
-      badgeClassName: 'bg-rose-100 text-rose-700',
-      borderClassName: 'border-rose-300/80',
+      badgeClassName: 'border-rose-400/40 bg-rose-500/15 text-rose-100',
+      borderClassName: 'border-rose-400/35',
+      dotClassName: 'bg-rose-400',
     }
   }
 
   if (status === 'restricted') {
     return {
-      badgeClassName: 'bg-amber-100 text-amber-800',
-      borderClassName: 'border-amber-300/80',
+      badgeClassName: 'border-amber-400/40 bg-amber-500/15 text-amber-100',
+      borderClassName: 'border-amber-400/35',
+      dotClassName: 'bg-amber-400',
     }
   }
 
   if (status === 'open') {
     return {
-      badgeClassName: 'bg-emerald-100 text-emerald-800',
-      borderClassName: 'border-emerald-300/80',
+      badgeClassName: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-100',
+      borderClassName: 'border-emerald-400/30',
+      dotClassName: 'bg-emerald-400',
     }
   }
 
   return {
-    badgeClassName: 'bg-zinc-100 text-zinc-700',
-    borderClassName: 'border-zinc-300/80',
+    badgeClassName: 'border-white/15 bg-white/8 text-slate-300',
+    borderClassName: 'border-white/12',
+    dotClassName: 'bg-slate-400',
   }
-}
-
-function getSeverityLabel(severity: HighwayAlertSeverity) {
-  return severity === 'closure' ? 'Closure' : 'Restriction'
-}
-
-function getSeverityBadgeClass(severity: HighwayAlertSeverity, tone: 'light' | 'dark') {
-  if (tone === 'dark') {
-    return severity === 'closure'
-      ? 'bg-rose-500/20 text-rose-100 ring-1 ring-rose-400/40'
-      : 'bg-amber-500/20 text-amber-100 ring-1 ring-amber-400/40'
-  }
-
-  return severity === 'closure'
-    ? 'bg-rose-100 text-rose-700'
-    : 'bg-amber-100 text-amber-800'
 }
 
 function routeSummary(route: HighwayRouteCondition) {
   if (route.status === 'open') {
-    return 'No active closure or restriction currently listed by Caltrans.'
+    return 'No active closure or chain restriction listed by Caltrans.'
   }
 
   if (route.status === 'unknown') {
@@ -201,189 +149,173 @@ function routeSummary(route: HighwayRouteCondition) {
 }
 
 export function HighwayConditionsPanel({
-  tone = 'light',
-  compact = false,
+  state,
+  onJumpToRouteCameras,
 }: HighwayConditionsPanelProps) {
-  const [snapshot, setSnapshot] = useState<HighwayConditionsSnapshot | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [isRefreshing, setIsRefreshing] = useState(false)
-  const [fetchError, setFetchError] = useState<string | null>(null)
-  const hasSnapshotRef = useRef(false)
+  const { snapshot, routes, isLoading, isRefreshing, fetchError, refreshNow } = state
 
-  const refreshData = useCallback(async (options?: { signal?: AbortSignal }) => {
-    const hasExistingData = hasSnapshotRef.current
-    if (hasExistingData) {
-      setIsRefreshing(true)
-    } else {
-      setIsLoading(true)
-    }
-
-    try {
-      const nextSnapshot = await fetchHighwayConditions({
-        signal: options?.signal,
-      })
-      setSnapshot(nextSnapshot)
-      hasSnapshotRef.current = true
-      setFetchError(null)
-    } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'Unable to fetch Caltrans road conditions.'
-      setFetchError(errorMessage)
-    } finally {
-      if (hasExistingData) {
-        setIsRefreshing(false)
-      } else {
-        setIsLoading(false)
-      }
-    }
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    void refreshData({ signal: controller.signal })
-
-    const intervalId = window.setInterval(() => {
-      void refreshData()
-    }, refreshIntervalMs)
-
-    return () => {
-      controller.abort()
-      window.clearInterval(intervalId)
-    }
-  }, [refreshData])
-
-  const routes = useMemo(() => snapshot?.routes ?? [], [snapshot])
   const lastFetchedAt = useMemo(() => formatFetchedAt(snapshot?.fetchedAt ?? null), [snapshot])
-  const headlineSummary = useMemo(() => summarizeHighwayHeadline(routes), [routes])
-
-  const sectionClassName =
-    tone === 'dark'
-      ? 'rounded-2xl border border-zinc-700/80 bg-zinc-950/85 p-3'
-      : 'rounded-3xl border border-zinc-300/70 bg-white/85 p-4 shadow-sm backdrop-blur sm:p-5'
-
-  const mutedTextClassName = tone === 'dark' ? 'text-zinc-400' : 'text-zinc-500'
-  const primaryTextClassName = tone === 'dark' ? 'text-zinc-100' : 'text-zinc-900'
+  const headlineSummary = useMemo(() => {
+    if (routes.length === 0) {
+      return 'Loading Caltrans route summary…'
+    }
+    return routes.map((route) => summarizeRoute(route)).join('  ·  ')
+  }, [routes])
 
   return (
-    <section className={sectionClassName}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p
-            className={`font-mono text-[11px] uppercase tracking-[0.18em] ${
-              tone === 'dark' ? 'text-cyan-200/80' : 'text-zinc-500'
-            }`}
-          >
+    <section aria-label="Caltrans highway conditions" className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-border-subtle)] bg-[#111827] px-4 py-3">
+        <div className="min-w-0">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-300">
             Caltrans Highway Watch
           </p>
-          <p className={`text-sm ${mutedTextClassName}`}>
-            I-80 and US-50 closures/restrictions, refreshed every 2 minutes.
-          </p>
+          <p className="mt-0.5 text-sm font-medium text-slate-100">{headlineSummary}</p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className={`text-xs ${mutedTextClassName}`}>Updated: {lastFetchedAt}</span>
+        <div className="flex shrink-0 items-center gap-2.5">
+          <span className="font-mono text-[11px] tabular-nums text-slate-400">
+            Updated {lastFetchedAt}
+          </span>
           <button
             type="button"
-            onClick={() => void refreshData()}
+            onClick={refreshNow}
             disabled={isLoading || isRefreshing}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
-              tone === 'dark'
-                ? 'border border-zinc-600 bg-zinc-900 text-zinc-200 hover:border-zinc-400 hover:text-white'
-                : 'border border-zinc-300 bg-white text-zinc-700 hover:border-zinc-500 hover:text-zinc-900'
-            }`}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#172033] px-2.5 py-1.5 text-xs font-medium text-slate-100 transition-colors hover:border-sky-400/45 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isRefreshing ? 'Refreshing...' : 'Refresh now'}
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            <span>{isRefreshing ? 'Refreshing…' : 'Refresh'}</span>
           </button>
         </div>
       </div>
 
-      <p
-        className={`mt-3 rounded-xl px-3 py-2 text-sm ${
-          tone === 'dark'
-            ? 'bg-zinc-900/80 text-zinc-200 ring-1 ring-zinc-700/80'
-            : 'bg-zinc-100 text-zinc-700'
-        }`}
-      >
-        {headlineSummary}
-      </p>
-
-      {isLoading ? (
-        <p className={`mt-3 text-sm ${mutedTextClassName}`}>Loading Caltrans road conditions...</p>
-      ) : null}
-
       {fetchError ? (
-        <p className={`mt-3 text-sm ${tone === 'dark' ? 'text-rose-200' : 'text-rose-700'}`}>
+        <p className="rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-200">
           {fetchError}
         </p>
       ) : null}
 
-      {!isLoading ? (
-        <div className={`mt-3 grid gap-3 ${compact ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-2'}`}>
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {[0, 1].map((skeleton) => (
+            <div
+              key={skeleton}
+              className="h-48 rounded-xl border border-[var(--color-border-subtle)] bg-[#111827] p-4"
+            >
+              <div className="h-5 w-24 rounded bg-white/8" />
+              <div className="mt-3 h-4 w-48 rounded bg-white/6" />
+              <div className="mt-6 h-16 w-full rounded bg-white/5" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {routes.map((route) => {
-            const statusTone = getStatusTone(route.status, tone)
+            const statusTone = getStatusTone(route.status)
             return (
               <article
                 key={route.routeNumber}
-                className={`rounded-2xl border p-3 ${statusTone.borderClassName} ${
-                  tone === 'dark' ? 'bg-zinc-900/70' : 'bg-white'
-                }`}
+                className={`flex flex-col justify-between rounded-xl border bg-[#111827] p-4 ${statusTone.borderClassName}`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className={`text-lg font-semibold ${primaryTextClassName}`}>{route.routeLabel}</p>
-                    <p className={`text-xs ${mutedTextClassName}`}>{route.corridorLabel}</p>
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-lg font-semibold text-slate-50" translate="no">
+                        {route.routeLabel}
+                      </h2>
+                      <p className="text-xs text-slate-400">{route.corridorLabel}</p>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide ${statusTone.badgeClassName}`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${statusTone.dotClassName}`}
+                        aria-hidden="true"
+                      />
+                      {statusLabelMap[route.status]}
+                    </span>
                   </div>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusTone.badgeClassName}`}>
-                    {statusLabelMap[route.status]}
-                  </span>
+
+                  <p className="mt-2.5 font-mono text-[11px] text-slate-400">
+                    Caltrans report:{' '}
+                    <span className="text-slate-200">{route.reportedAt ?? 'not available'}</span>
+                  </p>
+
+                  <p className="mt-2 text-sm text-slate-200">{routeSummary(route)}</p>
+
+                  {route.alerts.length > 0 ? (
+                    <ul className="mt-3 space-y-2">
+                      {route.alerts.slice(0, 6).map((alert) => (
+                        <li
+                          key={alert.id}
+                          className="rounded-lg border border-white/8 bg-[#0b101a] p-3"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide ${
+                                alert.severity === 'closure'
+                                  ? 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-400/35'
+                                  : 'bg-amber-500/20 text-amber-100 ring-1 ring-amber-400/35'
+                              }`}
+                            >
+                              {alert.severity === 'closure' ? 'Closure' : 'Restriction'}
+                            </span>
+                            {alert.location ? (
+                              <span className="text-xs font-medium text-slate-300">
+                                {alert.location}
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="mt-1.5 text-[13px] leading-relaxed text-slate-300">
+                            {cleanCaltransMessage(alert.message)}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+
+                  {route.fetchError ? (
+                    <p className="mt-3 text-xs text-rose-300">
+                      Route fetch failed: {route.fetchError}
+                    </p>
+                  ) : null}
                 </div>
 
-                <p className={`mt-2 text-xs ${mutedTextClassName}`}>
-                  Caltrans report:{' '}
-                  <span className={primaryTextClassName}>{route.reportedAt ?? 'not available'}</span>
-                </p>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-3">
+                  <a
+                    href={route.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition-colors hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70"
+                  >
+                    <span>Official Caltrans feed</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
 
-                <p className={`mt-2 text-sm ${tone === 'dark' ? 'text-zinc-200' : 'text-zinc-700'}`}>
-                  {routeSummary(route)}
-                </p>
-
-                {!compact && route.alerts.length > 0 ? (
-                  <ul className="mt-3 space-y-2">
-                    {route.alerts.slice(0, 4).map((alert) => (
-                      <li key={alert.id} className="rounded-xl border border-zinc-500/20 p-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${getSeverityBadgeClass(alert.severity, tone)}`}
-                          >
-                            {getSeverityLabel(alert.severity)}
-                          </span>
-                          {alert.location ? (
-                            <span className={`text-xs ${tone === 'dark' ? 'text-zinc-300' : 'text-zinc-600'}`}>
-                              {alert.location}
-                            </span>
-                          ) : null}
-                        </div>
-                        <p className={`mt-1 text-sm ${tone === 'dark' ? 'text-zinc-200' : 'text-zinc-700'}`}>
-                          {alert.message}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-
-                {route.fetchError ? (
-                  <p className={`mt-2 text-xs ${tone === 'dark' ? 'text-rose-200' : 'text-rose-700'}`}>
-                    Route fetch failed: {route.fetchError}
-                  </p>
-                ) : null}
+                  {onJumpToRouteCameras ? (
+                    <button
+                      type="button"
+                      onClick={() => onJumpToRouteCameras(route.routeNumber)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/35 bg-sky-500/15 px-2.5 py-1 text-xs font-medium text-sky-100 transition-colors hover:bg-sky-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70"
+                    >
+                      <span>
+                        {route.routeNumber === '80' ? 'View I-80 cameras' : 'View traffic cameras'}
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </div>
               </article>
             )
           })}
         </div>
-      ) : null}
+      )}
 
-      <p className={`mt-3 text-xs ${mutedTextClassName}`}>
-        Source: California Department of Transportation road condition feed.
+      <p className="text-xs text-slate-500">
+        Source: California Department of Transportation road condition feed (refreshed every 2
+        minutes).
       </p>
     </section>
   )

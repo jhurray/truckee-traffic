@@ -1,42 +1,40 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import type Hls from 'hls.js'
-import type { Camera } from '../data/cameras'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from 'react'
+import { Maximize2 } from 'lucide-react'
+import type { Camera } from '../data/cameraModel'
+import { useCameraStream } from '../hooks/useCameraStream'
+import type { StreamRuntimeStatus } from '../types/stream'
 
 type MonitorWallProps = {
   cameras: Camera[]
-  immersive?: boolean
+  wallRef?: RefObject<HTMLElement | null>
+  mobileColumns?: 1 | 2
   onCameraSelect?: (camera: Camera) => void
+  onRuntimeStatusChange?: (cameraId: string, status: StreamRuntimeStatus) => void
+  onResetFilters?: () => void
 }
-
-type MonitorStatus = 'loading' | 'ready' | 'error'
 
 type GridLayout = {
   cols: number
   rows: number
 }
 
-function getMonitorStatusLabel(status: MonitorStatus) {
+function getStatusIndicator(status: StreamRuntimeStatus) {
   if (status === 'ready') {
-    return 'Live'
+    return { dot: 'bg-emerald-400', label: 'LIVE' }
   }
 
   if (status === 'error') {
-    return 'Error'
+    return { dot: 'bg-rose-400', label: 'ERR' }
   }
 
-  return 'Connecting'
-}
-
-function getMonitorStatusTone(status: MonitorStatus) {
-  if (status === 'ready') {
-    return 'border-cyan-400/35 bg-cyan-500/20 text-cyan-100'
-  }
-
-  if (status === 'error') {
-    return 'border-rose-400/45 bg-rose-500/20 text-rose-100'
-  }
-
-  return 'border-amber-300/50 bg-amber-500/20 text-amber-100'
+  return { dot: 'bg-amber-400', label: '…' }
 }
 
 function calculateBestLayout(
@@ -78,125 +76,34 @@ function calculateBestLayout(
 
 type MonitorFeedTileProps = {
   camera: Camera
+  compact?: boolean
   onCameraSelect?: (camera: Camera) => void
+  onRuntimeStatusChange?: (cameraId: string, status: StreamRuntimeStatus) => void
 }
 
-function MonitorFeedTile({ camera, onCameraSelect }: MonitorFeedTileProps) {
-  const [status, setStatus] = useState<MonitorStatus>('loading')
-  const [snapshotVersion, setSnapshotVersion] = useState(() => Date.now())
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const hlsRef = useRef<Hls | null>(null)
+function MonitorFeedTile({
+  camera,
+  compact = false,
+  onCameraSelect,
+  onRuntimeStatusChange,
+}: MonitorFeedTileProps) {
   const isSelectable = Boolean(onCameraSelect)
   const feed = camera.feed
-  const hlsPlaylistUrl = feed.kind === 'hls' ? feed.playlistUrl : null
-  const snapshotRefreshSeconds = feed.kind === 'snapshot' ? feed.refreshSeconds : null
-  const snapshotStreamUrl = useMemo(() => {
-    if (feed.kind !== 'snapshot') {
-      return ''
-    }
 
-    const separator = feed.imageUrl.includes('?') ? '&' : '?'
-    return `${feed.imageUrl}${separator}v=${snapshotVersion}`
-  }, [feed, snapshotVersion])
+  const {
+    videoRef,
+    localStatus,
+    snapshotStreamUrl,
+    handleMediaReady,
+    handleMediaError,
+  } = useCameraStream({
+    camera,
+    isActive: true,
+    isMuted: true,
+    onRuntimeStatusChange,
+  })
 
-  useEffect(() => {
-    if (feed.kind !== 'snapshot' || !snapshotRefreshSeconds) {
-      return
-    }
-
-    setStatus('loading')
-    setSnapshotVersion(Date.now())
-    const interval = window.setInterval(() => {
-      setSnapshotVersion(Date.now())
-    }, snapshotRefreshSeconds * 1000)
-
-    return () => {
-      window.clearInterval(interval)
-    }
-  }, [feed.kind, snapshotRefreshSeconds])
-
-  useEffect(() => {
-    const video = videoRef.current
-    if (feed.kind !== 'hls') {
-      if (hlsRef.current) {
-        hlsRef.current.destroy()
-        hlsRef.current = null
-      }
-
-      if (video) {
-        video.pause()
-        video.removeAttribute('src')
-        video.load()
-      }
-
-      setStatus('loading')
-      return
-    }
-
-    if (!video || !hlsPlaylistUrl) {
-      setStatus('error')
-      return
-    }
-
-    const handleCanPlay = () => {
-      setStatus('ready')
-      void video.play().catch(() => {
-        setStatus('error')
-      })
-    }
-
-    const handleFatalError = () => {
-      setStatus('error')
-    }
-
-    setStatus('loading')
-    video.addEventListener('canplay', handleCanPlay, { once: true })
-    let cancelled = false
-
-    const startPlayback = async () => {
-      if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = hlsPlaylistUrl
-        video.load()
-        return
-      }
-
-      const hlsModule = await import('hls.js')
-      if (cancelled) {
-        return
-      }
-
-      const HlsPlayer = hlsModule.default
-      if (!HlsPlayer.isSupported()) {
-        handleFatalError()
-        return
-      }
-
-      const hls = new HlsPlayer({
-        maxBufferLength: 20,
-        maxMaxBufferLength: 40,
-      })
-
-      hlsRef.current = hls
-      hls.loadSource(hlsPlaylistUrl)
-      hls.attachMedia(video)
-      hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
-        if (data.fatal) {
-          handleFatalError()
-        }
-      })
-    }
-
-    void startPlayback()
-
-    return () => {
-      cancelled = true
-      video.removeEventListener('canplay', handleCanPlay)
-      if (hlsRef.current) {
-        hlsRef.current.destroy()
-        hlsRef.current = null
-      }
-    }
-  }, [feed.kind, hlsPlaylistUrl])
+  const statusIndicator = getStatusIndicator(localStatus)
 
   const handleSelect = () => {
     onCameraSelect?.(camera)
@@ -211,14 +118,18 @@ function MonitorFeedTile({ camera, onCameraSelect }: MonitorFeedTileProps) {
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-lg border border-zinc-700 bg-black ${
-        isSelectable ? 'cursor-zoom-in' : ''
+      className={`group relative overflow-hidden rounded-lg border border-white/10 bg-black ${
+        compact ? 'aspect-video' : 'h-full w-full'
+      } ${
+        isSelectable
+          ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400'
+          : ''
       }`}
       onClick={isSelectable ? handleSelect : undefined}
       onKeyDown={isSelectable ? handleKeyDown : undefined}
       role={isSelectable ? 'button' : undefined}
       tabIndex={isSelectable ? 0 : undefined}
-      aria-label={isSelectable ? `Open ${camera.name}` : undefined}
+      aria-label={isSelectable ? `Open ${camera.name} in full-screen lightbox` : undefined}
     >
       {feed.kind === 'hls' ? (
         <video
@@ -236,69 +147,87 @@ function MonitorFeedTile({ camera, onCameraSelect }: MonitorFeedTileProps) {
           allow="autoplay; fullscreen; picture-in-picture"
           allowFullScreen
           title={`${camera.name} stream`}
-          onLoad={() => setStatus('ready')}
-          onError={() => setStatus('error')}
+          onLoad={handleMediaReady}
+          onError={handleMediaError}
         />
       ) : (
         <img
           src={snapshotStreamUrl}
           alt={`${camera.name} live snapshot`}
+          width={640}
+          height={360}
           className="h-full w-full object-cover"
           loading="eager"
-          onLoad={() => setStatus('ready')}
-          onError={() => setStatus('error')}
+          onLoad={handleMediaReady}
+          onError={handleMediaError}
         />
       )}
 
       {isSelectable ? (
-        <div className="pointer-events-none absolute inset-0 border border-cyan-300/0 transition group-hover:border-cyan-300/45 group-focus-visible:border-cyan-300/65" />
+        <div className="pointer-events-none absolute inset-0 rounded-lg border border-sky-400/0 transition-colors group-hover:border-sky-400/60 group-focus-visible:border-sky-400" />
       ) : null}
 
-      <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-black/70 to-transparent px-2 py-2">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-300">
-              {camera.area}
+      {isSelectable ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-md border border-white/20 bg-[#090d14]/80 text-slate-100 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+        >
+          <Maximize2 className="h-3 w-3" />
+        </span>
+      ) : null}
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-2.5 pb-1.5 pt-5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-semibold leading-tight text-slate-50">
+              {camera.name}
             </p>
-            <p className="text-xs font-semibold text-zinc-100">{camera.name}</p>
+            <p className="truncate font-mono text-[9px] uppercase tracking-[0.12em] text-slate-300/85">
+              {camera.area}
+              {feed.kind === 'iframe' ? ' · Embed' : ''}
+            </p>
           </div>
-          <div className="flex items-center gap-1.5">
-            {isSelectable ? (
-            <span className="rounded-full border border-cyan-300/35 bg-cyan-500/20 px-2 py-1 font-mono text-[10px] uppercase tracking-wide text-cyan-100">
-                Open
-              </span>
-            ) : null}
-            <span
-              className={`rounded-full border px-2 py-1 font-mono text-[10px] uppercase tracking-wide ${getMonitorStatusTone(status)}`}
-            >
-              {getMonitorStatusLabel(status)}
-            </span>
-          </div>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded bg-[#090d14]/80 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-slate-200 ring-1 ring-white/12">
+            <span className={`h-1.5 w-1.5 rounded-full ${statusIndicator.dot}`} aria-hidden="true" />
+            <span>{statusIndicator.label}</span>
+          </span>
         </div>
       </div>
     </article>
   )
 }
 
-export function MonitorWall({ cameras, immersive = false, onCameraSelect }: MonitorWallProps) {
-  const wallRef = useRef<HTMLElement>(null)
+export function MonitorWall({
+  cameras,
+  wallRef,
+  mobileColumns = 1,
+  onCameraSelect,
+  onRuntimeStatusChange,
+  onResetFilters,
+}: MonitorWallProps) {
+  const internalWallRef = useRef<HTMLElement>(null)
+  const resolvedWallRef = wallRef ?? internalWallRef
   const gridRef = useRef<HTMLDivElement>(null)
-  const [isFullscreen, setIsFullscreen] = useState(false)
-  const [layout, setLayout] = useState<GridLayout>({ cols: 1, rows: 1 })
-  const gapPixels = 8
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+  )
+  const [layout, setLayout] = useState<GridLayout>({ cols: 4, rows: 4 })
+  const gapPixels = 6
 
   useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(document.fullscreenElement === wallRef.current)
-    }
-
-    document.addEventListener('fullscreenchange', handleFullscreenChange)
+    const mediaQuery = window.matchMedia('(min-width: 768px)')
+    const syncViewport = () => setIsDesktop(mediaQuery.matches)
+    syncViewport()
+    mediaQuery.addEventListener('change', syncViewport)
     return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange)
+      mediaQuery.removeEventListener('change', syncViewport)
     }
   }, [])
 
   useEffect(() => {
+    if (!isDesktop) {
+      return
+    }
     const gridNode = gridRef.current
     if (!gridNode) {
       return
@@ -309,7 +238,6 @@ export function MonitorWall({ cameras, immersive = false, onCameraSelect }: Moni
       if (rect.width <= 0 || rect.height <= 0) {
         return
       }
-
       setLayout(calculateBestLayout(cameras.length, rect.width, rect.height, gapPixels))
     }
 
@@ -322,22 +250,9 @@ export function MonitorWall({ cameras, immersive = false, onCameraSelect }: Moni
       observer.disconnect()
       window.removeEventListener('resize', updateLayout)
     }
-  }, [cameras.length])
+  }, [cameras.length, isDesktop])
 
-  const handleToggleFullscreen = async () => {
-    try {
-      if (document.fullscreenElement === wallRef.current) {
-        await document.exitFullscreen()
-        return
-      }
-
-      await wallRef.current?.requestFullscreen()
-    } catch {
-      // noop: browser may deny fullscreen if not user-initiated
-    }
-  }
-
-  const tileStyle = useMemo(
+  const desktopGridStyle = useMemo(
     () => ({
       gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))`,
       gridTemplateRows: `repeat(${layout.rows}, minmax(0, 1fr))`,
@@ -348,52 +263,59 @@ export function MonitorWall({ cameras, immersive = false, onCameraSelect }: Moni
 
   if (cameras.length === 0) {
     return (
-      <section
-        className={`p-5 ${
-          immersive
-            ? 'h-full rounded-2xl border border-zinc-700/80 bg-zinc-950/95 shadow-2xl'
-            : 'rounded-3xl border border-zinc-300/70 bg-white/85 shadow-sm backdrop-blur'
-        }`}
-      >
-        <h2 className={`text-lg font-semibold ${immersive ? 'text-zinc-100' : 'text-zinc-900'}`}>
-          Monitor The Situation
-        </h2>
-        <p className={`mt-2 text-sm ${immersive ? 'text-zinc-400' : 'text-zinc-500'}`}>
-          No working cameras for this area filter right now.
+      <section className="flex flex-col items-center justify-center rounded-xl border border-[var(--color-border-subtle)] bg-[#111827] px-6 py-16 text-center">
+        <p className="text-sm font-medium text-slate-200">
+          No verified live cameras match the current filters.
         </p>
+        {onResetFilters ? (
+          <button
+            type="button"
+            onClick={onResetFilters}
+            className="mt-3 rounded-lg border border-sky-400/40 bg-sky-500/15 px-3 py-1.5 text-xs font-medium text-sky-100 transition-colors hover:bg-sky-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70"
+          >
+            Reset filters
+          </button>
+        ) : null}
       </section>
     )
   }
 
-  const containerClass = isFullscreen
-    ? 'h-screen border-0 bg-zinc-950 px-3 py-3'
-    : immersive
-      ? 'h-full rounded-2xl border border-zinc-700/80 bg-zinc-950/95 p-3 shadow-[0_30px_80px_-35px_rgba(0,0,0,0.8)]'
-      : 'h-[74vh] rounded-3xl border border-zinc-300/70 bg-zinc-950/95 p-3'
-
   return (
-    <section ref={wallRef} className={`overflow-hidden border ${containerClass}`}>
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-semibold tracking-tight text-zinc-100">Monitor The Situation</h2>
-          <p className="mt-1 text-xs text-zinc-400">
-            {cameras.length} working cameras streaming continuously in command-center mode.
-          </p>
+    <section
+      ref={resolvedWallRef}
+      aria-label="Live camera monitor wall"
+      className={
+        isDesktop
+          ? 'flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#06090f] p-2'
+          : 'w-full pb-6'
+      }
+    >
+      {isDesktop ? (
+        <div ref={gridRef} className="grid min-h-0 flex-1" style={desktopGridStyle}>
+          {cameras.map((camera) => (
+            <MonitorFeedTile
+              key={camera.id}
+              camera={camera}
+              onCameraSelect={onCameraSelect}
+              onRuntimeStatusChange={onRuntimeStatusChange}
+            />
+          ))}
         </div>
-        <button
-          type="button"
-          onClick={handleToggleFullscreen}
-          className="rounded-full border border-zinc-600 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-zinc-400 hover:text-white"
+      ) : (
+        <div
+          className={`grid gap-2.5 ${mobileColumns === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}
         >
-          {isFullscreen ? 'Exit fullscreen' : immersive ? 'Browser fullscreen' : 'Fullscreen wall'}
-        </button>
-      </div>
-
-      <div ref={gridRef} className="grid min-h-0 h-[calc(100%-56px)]" style={tileStyle}>
-        {cameras.map((camera) => (
-          <MonitorFeedTile key={camera.id} camera={camera} onCameraSelect={onCameraSelect} />
-        ))}
-      </div>
+          {cameras.map((camera) => (
+            <MonitorFeedTile
+              key={camera.id}
+              camera={camera}
+              compact
+              onCameraSelect={onCameraSelect}
+              onRuntimeStatusChange={onRuntimeStatusChange}
+            />
+          ))}
+        </div>
+      )}
     </section>
   )
 }
