@@ -46,6 +46,7 @@ export function TagFilterPopover({
   onClearAll,
 }: TagFilterPopoverProps) {
   const [tagQuery, setTagQuery] = useState('')
+  const [isTechnicalOpen, setIsTechnicalOpen] = useState(false)
   const selectedTagSet = useMemo(() => new Set(selectedTags), [selectedTags])
 
   const activeFilterCount = selectedTags.length + (areaFilter !== 'all' ? 1 : 0)
@@ -241,7 +242,14 @@ export function TagFilterPopover({
                 ))}
 
                 {technicalGroups.length > 0 ? (
-                  <Collapsible defaultOpen={Boolean(normalizedQuery)}>
+                  <Collapsible
+                    open={Boolean(normalizedQuery) || isTechnicalOpen}
+                    onOpenChange={(nextOpen) => {
+                      if (!normalizedQuery) {
+                        setIsTechnicalOpen(nextOpen)
+                      }
+                    }}
+                  >
                     <CollapsibleTrigger className="group flex w-full items-center justify-between rounded-md border border-white/10 bg-[#090d14]/70 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70">
                       <span>Feed type, provider &amp; priority</span>
                       <ChevronDown

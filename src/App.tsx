@@ -112,6 +112,9 @@ function streamControllerReducer(
     const nextRuntimeById: Record<string, StreamRuntimeStatus> = { ...state.runtimeById }
 
     for (const cameraId of action.cameraIds) {
+      if (Boolean(state.activeById[cameraId]) === action.value) {
+        continue
+      }
       nextActiveById[cameraId] = action.value
       nextRuntimeById[cameraId] = action.value ? 'loading' : 'idle'
     }
