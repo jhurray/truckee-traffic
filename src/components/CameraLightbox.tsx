@@ -89,6 +89,22 @@ export function CameraLightbox({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) {
+        return
+      }
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'VIDEO' ||
+          target.tagName === 'AUDIO' ||
+          target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable ||
+          Boolean(target.closest('video, audio')))
+      ) {
+        return
+      }
       if (event.key === 'ArrowLeft' && onPrevious) {
         event.preventDefault()
         onPrevious()

@@ -564,6 +564,8 @@ function App() {
           <MonitorWall
             cameras={monitorCameras}
             wallRef={monitorWallRef}
+            isFullscreen={isMonitorFullscreen}
+            onToggleFullscreen={() => void handleToggleMonitorFullscreen()}
             mobileColumns={mobileMonitorColumns}
             onCameraSelect={handleOpenCameraLightbox}
             onResetFilters={handleResetAllFilters}

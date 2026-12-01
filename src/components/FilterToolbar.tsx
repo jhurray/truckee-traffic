@@ -97,7 +97,10 @@ export function FilterToolbar({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+      if (event.defaultPrevented || event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+        return
+      }
+      if (document.querySelector('[data-slot="dialog-content"], [role="dialog"]')) {
         return
       }
       const target = event.target as HTMLElement | null
