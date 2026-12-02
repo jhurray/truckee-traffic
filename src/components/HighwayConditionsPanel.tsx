@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { ArrowRight, ExternalLink, RefreshCw } from 'lucide-react'
 import type { HighwayConditionsState } from '../hooks/useHighwayConditions'
+import { cleanCaltransMessage } from '../data/highwayConditions'
 import type {
   HighwayAlertSeverity,
   HighwayRouteCondition,
@@ -17,10 +18,6 @@ const statusLabelMap: Record<HighwayRouteStatus, string> = {
   restricted: 'Restricted',
   closed: 'Closed',
   unknown: 'Unavailable',
-}
-
-function cleanCaltransMessage(message: string) {
-  return message.replace(/^\*{1,2}\s*/, '').trim()
 }
 
 function summarizeDirection(route: HighwayRouteCondition, severity: HighwayAlertSeverity) {

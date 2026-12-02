@@ -30,6 +30,10 @@ const closurePattern = /\b(is|are)?\s*closed\b|\bclosure\b/i
 const restrictionPattern =
   /\bchains are required\b|\bchain control\b|\bmust have.*chains\b|\bpermit loads are prohibited\b|\bbeing screened\b|\brestrictions?\b|\brequired to stop\b/i
 
+export function cleanCaltransMessage(message: string) {
+  return message.replace(/^\*{1,2}\s*/, '').trim()
+}
+
 function normalizeWhitespace(value: string) {
   return value.replace(/\s+/g, ' ').trim()
 }

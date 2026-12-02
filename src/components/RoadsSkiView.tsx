@@ -6,6 +6,7 @@ import {
 } from '@ui-sdk/react/collapsible'
 import { ChevronDown, MountainSnow, Play, Route, Square } from 'lucide-react'
 import { getCameraPreviewImage } from '../data/cameraCatalog'
+import { cleanCaltransMessage } from '../data/highwayConditions'
 import type { Camera } from '../data/cameraModel'
 import {
   roadCorridors,
@@ -261,7 +262,7 @@ function CorridorSection({
                 : 'border-amber-400/70 text-amber-100/90'
             }`}
           >
-            {leadAlert.message}
+            {cleanCaltransMessage(leadAlert.message)}
             {route && route.alerts.length > 1 ? (
               <span className="ml-1.5 font-mono text-[10px] text-slate-500">
                 +{route.alerts.length - 1} more in Highways
