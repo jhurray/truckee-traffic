@@ -217,9 +217,16 @@ export function MonitorWall({
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
   )
+  const camerasKey = useMemo(() => cameras.map((camera) => camera.id).join(','), [cameras])
+  const [prevCamerasKey, setPrevCamerasKey] = useState(camerasKey)
   const [pageIndex, setPageIndex] = useState(0)
   const [layout, setLayout] = useState<GridLayout>({ cols: 4, rows: 4 })
   const gapPixels = 6
+
+  if (prevCamerasKey !== camerasKey) {
+    setPrevCamerasKey(camerasKey)
+    setPageIndex(0)
+  }
 
   const totalPages = Math.max(1, Math.ceil(cameras.length / MONITOR_PAGE_SIZE))
   const safePageIndex = Math.min(pageIndex, totalPages - 1)
