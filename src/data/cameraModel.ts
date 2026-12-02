@@ -1,7 +1,7 @@
 import type { CameraTag } from './cameraTags'
 
-export type CameraHealth = 'live' | 'offline' | 'unverified'
-export type CameraRegion = 'truckee' | 'south-lake' | 'other'
+export type CameraHealth = 'live' | 'degraded' | 'offline' | 'unverified'
+export type CameraRegion = 'truckee' | 'other' | 'nevada' | 'south-lake' | 'sierra'
 export type CameraCategory = 'traffic' | 'resort' | 'scenic' | 'community'
 export type CameraPriority = 'critical' | 'high' | 'normal'
 
@@ -14,7 +14,7 @@ export type CameraCoordinates = {
 export type HlsFeed = {
   kind: 'hls'
   playlistUrl: string
-  posterUrl: string
+  posterUrl?: string
 }
 
 export type IframeFeed = {

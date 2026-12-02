@@ -30,6 +30,10 @@ function getMarkerStyle(camera: Camera, runtimeStatus: StreamRuntimeStatus | und
     return { color: '#38bdf8', dotClass: 'bg-sky-400', label: 'Connecting' }
   }
 
+  if (camera.health === 'degraded') {
+    return { color: '#fb923c', dotClass: 'bg-orange-400', label: 'Degraded' }
+  }
+
   if (camera.health === 'live') {
     return { color: '#2dd4bf', dotClass: 'bg-teal-400', label: 'Verified live' }
   }
@@ -288,6 +292,10 @@ export function CameraMap({
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
             Streaming
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-orange-400" aria-hidden="true" />
+            Degraded
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-amber-400" aria-hidden="true" />
