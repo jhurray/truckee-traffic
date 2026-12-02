@@ -35,7 +35,7 @@ import { TagFilterPopover } from './TagFilterPopover'
 import type { ViewMode } from './TopNavBar'
 
 type FilterToolbarProps = {
-  viewMode: Exclude<ViewMode, 'highways'>
+  viewMode: Exclude<ViewMode, 'highways' | 'roads' | 'skiing'>
   categoryFilter: CategoryFilter
   categoryCounts: Record<CategoryFilter, number>
   onCategoryFilterChange: (category: CategoryFilter) => void
