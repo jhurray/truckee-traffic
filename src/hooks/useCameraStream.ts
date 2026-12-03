@@ -141,36 +141,37 @@ export function useCameraStream({
     let cancelled = false
 
     const startPlayback = async () => {
-      if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = hlsPlaylistUrl
-        video.load()
-        return
-      }
-
       const hlsModule = await import('hls.js')
       if (cancelled) {
         return
       }
 
       const HlsPlayer = hlsModule.default
-      if (!HlsPlayer.isSupported()) {
-        handleFatalError()
+      if (HlsPlayer.isSupported()) {
+        const hls = new HlsPlayer({
+          maxBufferLength: 20,
+          maxMaxBufferLength: 40,
+        })
+
+        hlsRef.current = hls
+        hls.loadSource(hlsPlaylistUrl)
+        hls.attachMedia(video)
+        hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
+          if (data.fatal) {
+            handleFatalError()
+          }
+        })
         return
       }
 
-      const hls = new HlsPlayer({
-        maxBufferLength: 20,
-        maxMaxBufferLength: 40,
-      })
+      if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.addEventListener('error', handleFatalError, { once: true })
+        video.src = hlsPlaylistUrl
+        video.load()
+        return
+      }
 
-      hlsRef.current = hls
-      hls.loadSource(hlsPlaylistUrl)
-      hls.attachMedia(video)
-      hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
-        if (data.fatal) {
-          handleFatalError()
-        }
-      })
+      handleFatalError()
     }
 
     void startPlayback()
@@ -178,6 +179,7 @@ export function useCameraStream({
     return () => {
       cancelled = true
       video.removeEventListener('canplay', handleCanPlay)
+      video.removeEventListener('error', handleFatalError)
       if (hlsRef.current) {
         hlsRef.current.destroy()
         hlsRef.current = null

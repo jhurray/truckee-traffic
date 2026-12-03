@@ -6,7 +6,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from 'react'
-import { Maximize2, Minimize2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from 'lucide-react'
 import type { Camera } from '../data/cameraModel'
 import { useCameraStream } from '../hooks/useCameraStream'
 import type { StreamRuntimeStatus } from '../types/stream'
@@ -199,6 +199,8 @@ function MonitorFeedTile({
   )
 }
 
+const MONITOR_PAGE_SIZE = 24
+
 export function MonitorWall({
   cameras,
   wallRef,
@@ -215,8 +217,23 @@ export function MonitorWall({
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
   )
+  const camerasKey = useMemo(() => cameras.map((camera) => camera.id).join(','), [cameras])
+  const [prevCamerasKey, setPrevCamerasKey] = useState(camerasKey)
+  const [pageIndex, setPageIndex] = useState(0)
   const [layout, setLayout] = useState<GridLayout>({ cols: 4, rows: 4 })
   const gapPixels = 6
+
+  if (prevCamerasKey !== camerasKey) {
+    setPrevCamerasKey(camerasKey)
+    setPageIndex(0)
+  }
+
+  const totalPages = Math.max(1, Math.ceil(cameras.length / MONITOR_PAGE_SIZE))
+  const safePageIndex = Math.min(pageIndex, totalPages - 1)
+  const visibleCameras = useMemo(() => {
+    const start = safePageIndex * MONITOR_PAGE_SIZE
+    return cameras.slice(start, start + MONITOR_PAGE_SIZE)
+  }, [cameras, safePageIndex])
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(min-width: 768px)')
@@ -242,7 +259,7 @@ export function MonitorWall({
       if (rect.width <= 0 || rect.height <= 0) {
         return
       }
-      setLayout(calculateBestLayout(cameras.length, rect.width, rect.height, gapPixels))
+      setLayout(calculateBestLayout(visibleCameras.length, rect.width, rect.height, gapPixels))
     }
 
     updateLayout()
@@ -254,7 +271,7 @@ export function MonitorWall({
       observer.disconnect()
       window.removeEventListener('resize', updateLayout)
     }
-  }, [cameras.length, isDesktop, isFullscreen])
+  }, [visibleCameras.length, isDesktop, isFullscreen])
 
   const desktopGridStyle = useMemo(
     () => ({
@@ -284,6 +301,9 @@ export function MonitorWall({
     )
   }
 
+  const pageStart = safePageIndex * MONITOR_PAGE_SIZE + 1
+  const pageEnd = Math.min(cameras.length, (safePageIndex + 1) * MONITOR_PAGE_SIZE)
+
   return (
     <section
       ref={resolvedWallRef}
@@ -294,28 +314,61 @@ export function MonitorWall({
           : 'w-full pb-6'
       }
     >
-      {isFullscreen ? (
-        <div className="mb-2 flex shrink-0 items-center justify-between gap-2 px-1">
+      {isFullscreen || totalPages > 1 ? (
+        <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 px-1">
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tabular-nums text-emerald-200">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" aria-hidden="true" />
-            Truckee Traffic · {cameras.length} streaming
+            {totalPages > 1
+              ? `Showing ${pageStart}–${pageEnd} of ${cameras.length} live`
+              : `Truckee Traffic · ${cameras.length} streaming`}
           </span>
-          {onToggleFullscreen ? (
-            <button
-              type="button"
-              onClick={onToggleFullscreen}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#111827] px-2.5 py-1 text-xs font-medium text-slate-100 transition-colors hover:border-sky-400/50 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70"
-            >
-              <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Exit fullscreen</span>
-            </button>
-          ) : null}
+          <div className="flex items-center gap-1.5">
+            {totalPages > 1 ? (
+              <div className="inline-flex items-center gap-1 rounded-md border border-white/12 bg-[#111827] p-0.5 font-mono text-[11px] text-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setPageIndex((current) => Math.max(0, Math.min(current, totalPages - 1) - 1))}
+                  disabled={safePageIndex === 0}
+                  aria-label="Previous monitor wall page"
+                  className="flex h-6 w-6 items-center justify-center rounded text-slate-300 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <span className="px-1.5 tabular-nums text-slate-300">
+                  {safePageIndex + 1} / {totalPages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPageIndex((current) =>
+                      Math.min(totalPages - 1, Math.min(current, totalPages - 1) + 1),
+                    )
+                  }
+                  disabled={safePageIndex >= totalPages - 1}
+                  aria-label="Next monitor wall page"
+                  className="flex h-6 w-6 items-center justify-center rounded text-slate-300 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            ) : null}
+            {isFullscreen && onToggleFullscreen ? (
+              <button
+                type="button"
+                onClick={onToggleFullscreen}
+                className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#111827] px-2.5 py-1 text-xs font-medium text-slate-100 transition-colors hover:border-sky-400/50 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70"
+              >
+                <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Exit fullscreen</span>
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : null}
 
       {isDesktop || isFullscreen ? (
         <div ref={gridRef} className="grid min-h-0 flex-1" style={desktopGridStyle}>
-          {cameras.map((camera) => (
+          {visibleCameras.map((camera) => (
             <MonitorFeedTile
               key={camera.id}
               camera={camera}
@@ -328,7 +381,7 @@ export function MonitorWall({
         <div
           className={`grid gap-2.5 ${mobileColumns === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}
         >
-          {cameras.map((camera) => (
+          {visibleCameras.map((camera) => (
             <MonitorFeedTile
               key={camera.id}
               camera={camera}

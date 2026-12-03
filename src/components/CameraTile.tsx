@@ -91,6 +91,14 @@ export function CameraTile({
       }
     }
 
+    if (camera.health === 'degraded') {
+      return {
+        label: 'DEGRADED',
+        dotClass: 'bg-orange-400',
+        pillClass: 'border-orange-400/40 bg-orange-950/80 text-orange-100',
+      }
+    }
+
     if (camera.health === 'offline') {
       return {
         label: 'OFFLINE',

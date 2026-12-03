@@ -35,8 +35,10 @@ export type RegionFilterOption = {
 export const areaFilterLabelMap: Record<AreaFilter, string> = {
   all: 'All regions',
   truckee: 'Truckee',
+  other: 'North Shore & Passes',
+  nevada: 'Nevada & East Shore',
   'south-lake': 'South Lake',
-  other: 'Passes & Resorts',
+  sierra: 'Sierra & Foothills',
 }
 
 export const categoryOrder: CameraCategory[] = ['traffic', 'resort', 'scenic', 'community']
@@ -86,6 +88,8 @@ const feedKindTagMap: Record<Camera['feed']['kind'], CameraTag> = {
 
 const providerTagMap: Record<string, CameraTag | undefined> = {
   caltrans: 'caltrans',
+  ndot: 'ndot',
+  alertcalifornia: 'alertcalifornia',
   brownrice: 'brownrice',
   ozolio: 'ozolio',
   hdontap: 'hdontap',
@@ -112,15 +116,17 @@ export function matchesCategoryFilter(camera: Camera, categoryFilter: CategoryFi
 export function getRegionFilterOptions(cameraList: Camera[]): RegionFilterOption[] {
   const counts: Record<CameraRegion, number> = {
     truckee: 0,
-    'south-lake': 0,
     other: 0,
+    nevada: 0,
+    'south-lake': 0,
+    sierra: 0,
   }
 
   for (const camera of cameraList) {
     counts[camera.region] += 1
   }
 
-  const orderedRegions: CameraRegion[] = ['truckee', 'other', 'south-lake']
+  const orderedRegions: CameraRegion[] = ['truckee', 'other', 'nevada', 'south-lake', 'sierra']
   return [
     { value: 'all', label: areaFilterLabelMap.all, count: cameraList.length },
     ...orderedRegions
@@ -171,6 +177,14 @@ export function getCameraFilterTags(camera: Camera): CameraTag[] {
 
   if (camera.region === 'south-lake') {
     derivedTags.push('south_lake')
+  }
+
+  if (camera.region === 'nevada') {
+    derivedTags.push('nevada')
+  }
+
+  if (camera.region === 'sierra') {
+    derivedTags.push('sierra')
   }
 
   return uniqueTags([...camera.tags, ...derivedTags])
@@ -306,14 +320,18 @@ export function getCameraStatusSortRank(
   const runtimeStatus = runtimeStatusById[camera.id]
 
   if (runtimeStatus === 'error') {
-    return 4
+    return 5
   }
 
   if (camera.health === 'offline') {
-    return 3
+    return 4
   }
 
   if (camera.health === 'unverified') {
+    return 3
+  }
+
+  if (camera.health === 'degraded') {
     return 2
   }
 
