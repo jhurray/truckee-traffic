@@ -8,11 +8,12 @@ import {
   Map as MapIcon,
   Maximize2,
   Minimize2,
+  MountainSnow,
   Signpost,
 } from 'lucide-react'
 import type { HighwayRouteCondition, HighwayRouteStatus } from '../types/highway'
 
-export type ViewMode = 'streams' | 'map' | 'monitor' | 'highways'
+export type ViewMode = 'streams' | 'roads' | 'skiing' | 'map' | 'monitor' | 'highways'
 
 type TopNavBarProps = {
   viewMode: ViewMode
@@ -27,8 +28,11 @@ type TopNavBarProps = {
   onToggleMonitorFullscreen: () => void
 }
 
-const navItems: Array<{ value: ViewMode; label: string; Icon: typeof LayoutGrid }> = [
+type NavTabValue = Exclude<ViewMode, 'skiing'>
+
+const navItems: Array<{ value: NavTabValue; label: string; Icon: typeof LayoutGrid }> = [
   { value: 'streams', label: 'Streams', Icon: LayoutGrid },
+  { value: 'roads', label: 'Roads & Ski', Icon: MountainSnow },
   { value: 'map', label: 'Map', Icon: MapIcon },
   { value: 'monitor', label: 'Monitor', Icon: Grid2x2 },
   { value: 'highways', label: 'Highways', Icon: Signpost },
@@ -166,7 +170,7 @@ export function TopNavBar({
 
         <div className="flex items-center justify-between gap-3">
           <Tabs
-            value={viewMode}
+            value={viewMode === 'skiing' ? 'roads' : viewMode}
             onValueChange={(nextValue) => {
               if (nextValue) {
                 onViewModeChange(nextValue)
@@ -176,15 +180,15 @@ export function TopNavBar({
           >
             <TabsList
               aria-label="Dashboard views"
-              className="grid w-full grid-cols-4 rounded-lg border border-white/10 bg-[#111827] p-0.5 lg:inline-flex lg:w-auto"
+              className="flex w-full rounded-lg border border-white/10 bg-[#111827] p-0.5 lg:inline-flex lg:w-auto"
             >
               {navItems.map(({ value, label, Icon }) => (
                 <TabsTab
                   key={value}
                   value={value}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-400 transition-colors hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70 data-selected:bg-sky-500/20 data-selected:text-sky-100 data-selected:ring-1 data-selected:ring-sky-400/40 sm:px-3 sm:text-[13px]"
+                  className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-1.5 text-xs font-medium text-slate-400 transition-colors hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70 data-selected:bg-sky-500/20 data-selected:text-sky-100 data-selected:ring-1 data-selected:ring-sky-400/40 sm:px-3 sm:text-[13px]"
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <Icon className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />
                   <span>{label}</span>
                 </TabsTab>
               ))}

@@ -11,6 +11,7 @@ import { CameraTile } from './components/CameraTile'
 import { FilterToolbar } from './components/FilterToolbar'
 import { HighwayConditionsPanel } from './components/HighwayConditionsPanel'
 import { MonitorWall } from './components/MonitorWall'
+import { RoadsSkiView } from './components/RoadsSkiView'
 import { TopNavBar, type ViewMode } from './components/TopNavBar'
 import {
   cameras,
@@ -33,6 +34,7 @@ import {
 } from './data/cameraCatalog'
 import type { Camera, CameraCategory } from './data/cameraModel'
 import type { CameraTag } from './data/cameraTags'
+import { roadsLightboxOrder, skiingLightboxOrder } from './data/roadsAndSkiing'
 import { useHighwayConditions } from './hooks/useHighwayConditions'
 import type { StreamRuntimeStatus } from './types/stream'
 
@@ -47,7 +49,14 @@ type StreamControllerAction =
   | { type: 'runtime_update'; cameraId: string; status: StreamRuntimeStatus }
 
 function isViewMode(value: string | null): value is ViewMode {
-  return value === 'streams' || value === 'map' || value === 'monitor' || value === 'highways'
+  return (
+    value === 'streams' ||
+    value === 'roads' ||
+    value === 'skiing' ||
+    value === 'map' ||
+    value === 'monitor' ||
+    value === 'highways'
+  )
 }
 
 function getViewModeFromLocation(): ViewMode {
@@ -411,7 +420,14 @@ function App() {
     [streamControllerState.activeById],
   )
 
-  const lightboxList = viewMode === 'monitor' ? monitorCameras : sortedCameras
+  const lightboxList =
+    viewMode === 'monitor'
+      ? monitorCameras
+      : viewMode === 'roads'
+        ? roadsLightboxOrder
+        : viewMode === 'skiing'
+          ? skiingLightboxOrder
+          : sortedCameras
 
   const lightboxIndex = useMemo(() => {
     if (!lightboxCameraId) {
@@ -533,7 +549,7 @@ function App() {
         onToggleMonitorFullscreen={() => void handleToggleMonitorFullscreen()}
       />
 
-      {viewMode !== 'highways' ? (
+      {viewMode !== 'highways' && viewMode !== 'roads' && viewMode !== 'skiing' ? (
         <FilterToolbar
           viewMode={viewMode}
           categoryFilter={categoryFilter}
@@ -580,7 +596,20 @@ function App() {
             viewMode === 'map' ? 'pb-4' : 'pb-8'
           }`}
         >
-          {viewMode === 'highways' ? (
+          {viewMode === 'roads' || viewMode === 'skiing' ? (
+            <RoadsSkiView
+              focus={viewMode}
+              onFocusChange={setViewMode}
+              routes={highwayState.routes}
+              isHighwaysLoading={highwayState.isLoading}
+              activeById={streamControllerState.activeById}
+              runtimeById={streamControllerState.runtimeById}
+              onToggleStreaming={handleToggleOne}
+              onRuntimeStatusChange={handleRuntimeStatusChange}
+              onToggleSection={handleToggleSectionStreams}
+              onCameraSelect={handleOpenCameraLightbox}
+            />
+          ) : viewMode === 'highways' ? (
             <HighwayConditionsPanel
               state={highwayState}
               onJumpToRouteCameras={handleJumpToRouteCameras}
