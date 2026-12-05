@@ -629,7 +629,7 @@ function App() {
           <footer className="mt-8 border-t border-white/8 pt-4 text-xs text-slate-500">
             Streams are sourced from Caltrans, NDOT/NVRoads, ALERTCalifornia, Brownrice, Ozolio,
             HDOnTap, and YouTube Live and stay paused until started. Last stream verification:
-            December 2, 2026. Coordinates are editable in{' '}
+            December 4, 2026. Coordinates are editable in{' '}
             <code className="font-mono text-slate-400">src/data/cameras.ts</code>.
           </footer>
         </main>

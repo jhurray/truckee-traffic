@@ -2451,7 +2451,7 @@ export const cameras: Camera[] = [
     category: 'scenic',
     priority: 'normal',
     tags: ['fire_lookout', 'summit', 'i80', 'verdi_reno'],
-    health: 'live',
+    health: 'degraded',
     coordinates: { lat: 39.4725, lng: -120.03966, estimated: false },
     feed: {
       kind: 'snapshot',
@@ -2462,6 +2462,8 @@ export const cameras: Camera[] = [
       provider: 'alertcalifornia',
       pageUrl: 'https://ops.alertcalifornia.org/cam-console/verdipeaklookout-cam02',
       extractor: 'alertcalifornia-v3-json',
+      notes:
+        'Snapshot frozen since December 3, 2026 1:41 AM PST (HTTP 200 with unchanged ETag/Last-Modified); marked degraded until site resumes updating.',
     },
   },
   {
@@ -2556,7 +2558,7 @@ export const cameras: Camera[] = [
     category: 'scenic',
     priority: 'high',
     tags: ['fire_lookout', 'summit', 'northstar', 'brockway'],
-    health: 'live',
+    health: 'degraded',
     coordinates: { lat: 39.29239, lng: -120.03472, estimated: false },
     feed: {
       kind: 'snapshot',
@@ -2567,6 +2569,8 @@ export const cameras: Camera[] = [
       provider: 'alertcalifornia',
       pageUrl: 'https://ops.alertcalifornia.org/cam-console/martispeak-cam01',
       extractor: 'alertcalifornia-v3-json',
+      notes:
+        'Snapshot frozen since December 3, 2026 3:37 PM PST (HTTP 200 with unchanged ETag/Last-Modified); marked degraded until site resumes updating.',
     },
   },
   {
@@ -2892,7 +2896,7 @@ export const cameras: Camera[] = [
     category: 'scenic',
     priority: 'high',
     tags: ['fire_lookout', 'summit', 'i80', 'verdi_reno'],
-    health: 'live',
+    health: 'degraded',
     coordinates: { lat: 39.4725, lng: -120.03966, estimated: false },
     feed: {
       kind: 'snapshot',
@@ -2903,6 +2907,8 @@ export const cameras: Camera[] = [
       provider: 'alertcalifornia',
       pageUrl: 'https://ops.alertcalifornia.org/cam-console/verdipeaklookout-cam01',
       extractor: 'alertcalifornia-v3-json',
+      notes:
+        'Snapshot frozen since December 3, 2026 1:41 AM PST (HTTP 200 with unchanged ETag/Last-Modified); marked degraded until site resumes updating.',
     },
   },
   {
@@ -2997,7 +3003,7 @@ export const cameras: Camera[] = [
     category: 'scenic',
     priority: 'normal',
     tags: ['fire_lookout', 'summit', 'northstar', 'brockway'],
-    health: 'live',
+    health: 'degraded',
     coordinates: { lat: 39.29239, lng: -120.03472, estimated: false },
     feed: {
       kind: 'snapshot',
@@ -3008,6 +3014,8 @@ export const cameras: Camera[] = [
       provider: 'alertcalifornia',
       pageUrl: 'https://ops.alertcalifornia.org/cam-console/martispeak-cam02',
       extractor: 'alertcalifornia-v3-json',
+      notes:
+        'Snapshot frozen since December 3, 2026 3:37 PM PST (HTTP 200 with unchanged ETag/Last-Modified); marked degraded until site resumes updating.',
     },
   },
   {
@@ -3103,7 +3111,7 @@ export const cameras: Camera[] = [
     category: 'resort',
     priority: 'high',
     tags: ['kirkwood', 'summit', 'snow_stake'],
-    health: 'live',
+    health: 'offline',
     coordinates: { lat: 38.6785, lng: -120.0715, estimated: true },
     feed: {
       kind: 'hls',
@@ -3114,6 +3122,8 @@ export const cameras: Camera[] = [
       provider: 'brownrice',
       pageUrl: 'https://www.kirkwood.com/the-mountain/mountain-conditions/mountain-cams.aspx',
       extractor: 'brownrice-embed',
+      notes:
+        'Upstream Brownrice HLS playlist (live9.brownrice.com) returning HTTP 404 since December 4, 2026 11:36 AM PST; marked offline until stream resumes.',
     },
   },
   {
@@ -3422,12 +3432,12 @@ export const cameras: Camera[] = [
     coordinates: { lat: 39.3186, lng: -120.3418, estimated: true },
     feed: {
       kind: 'iframe',
-      embedUrl: 'https://www.youtube.com/embed/-vvzCs6NNno?autoplay=1&mute=1&playsinline=1',
-      posterUrl: 'https://i.ytimg.com/vi/-vvzCs6NNno/hqdefault_live.jpg',
+      embedUrl: 'https://www.youtube.com/embed/SJPf7lRH8qw?autoplay=1&mute=1&playsinline=1',
+      posterUrl: 'https://i.ytimg.com/vi/SJPf7lRH8qw/hqdefault_live.jpg',
     },
     source: {
       provider: 'youtube',
-      pageUrl: 'https://www.youtube.com/watch?v=-vvzCs6NNno',
+      pageUrl: 'https://www.youtube.com/watch?v=SJPf7lRH8qw',
       extractor: 'youtube-live-embed',
       notes: 'RRphotographer 24/7 Union Pacific & Amtrak Donner Pass summit railcam.',
     },
@@ -3444,12 +3454,12 @@ export const cameras: Camera[] = [
     coordinates: { lat: 39.3279, lng: -120.1856, estimated: false },
     feed: {
       kind: 'iframe',
-      embedUrl: 'https://www.youtube.com/embed/rD1h0Pl7heM?autoplay=1&mute=1&playsinline=1',
-      posterUrl: 'https://i.ytimg.com/vi/rD1h0Pl7heM/hqdefault_live.jpg',
+      embedUrl: 'https://www.youtube.com/embed/ZEMdPXr-_yo?autoplay=1&mute=1&playsinline=1',
+      posterUrl: 'https://i.ytimg.com/vi/ZEMdPXr-_yo/hqdefault_live.jpg',
     },
     source: {
       provider: 'youtube',
-      pageUrl: 'https://www.youtube.com/watch?v=rD1h0Pl7heM',
+      pageUrl: 'https://www.youtube.com/watch?v=ZEMdPXr-_yo',
       extractor: 'youtube-live-embed',
       notes: 'RRphotographer 24/7 Downtown Truckee depot railcam.',
     },
